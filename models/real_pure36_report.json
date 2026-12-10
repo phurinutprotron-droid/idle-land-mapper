@@ -1,0 +1,15 @@
+{
+  "n_sites": 36,
+  "s2_only": {
+    "strat_acc": 0.8611,
+    "strat_f1": 0.8615,
+    "spatial_acc": 0.8333,
+    "spatial_f1": 0.8336
+  },
+  "four_satellites": {
+    "strat_acc": 0.8611,
+    "strat_f1": 0.8623,
+    "spatial_acc": 0.8333,
+    "spatial_f1": 0.8328
+  }
+}

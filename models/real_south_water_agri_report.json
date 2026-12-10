@@ -1,0 +1,44 @@
+{
+  "before_15_features": {
+    "n_sites": 80,
+    "n_south_sites": 40,
+    "n_south_water_agri": 28,
+    "strat_acc": 0.6875,
+    "strat_f1": 0.66,
+    "loro_acc": 0.675,
+    "loro_f1": 0.6539,
+    "south_overall_acc_5fold": 0.725,
+    "south_overall_acc_loro": 0.7,
+    "south_water_agri_acc_5fold": 0.8214,
+    "south_water_agri_acc_loro": 0.6786,
+    "south_water_agri_cross_errors": 0
+  },
+  "after_19_features": {
+    "n_sites": 80,
+    "n_south_sites": 40,
+    "n_south_water_agri": 28,
+    "strat_acc": 0.675,
+    "strat_f1": 0.6495,
+    "loro_acc": 0.7125,
+    "loro_f1": 0.702,
+    "south_overall_acc_5fold": 0.675,
+    "south_overall_acc_loro": 0.7,
+    "south_water_agri_acc_5fold": 0.75,
+    "south_water_agri_acc_loro": 0.6429,
+    "south_water_agri_cross_errors": 0
+  },
+  "best_tuned_model": {
+    "name": "RF+ET+LogReg (19 feat)",
+    "n_sites": 80,
+    "n_south_sites": 40,
+    "strat_acc": 0.75,
+    "strat_f1": 0.728,
+    "loro_acc": 0.7,
+    "loro_f1": 0.6827,
+    "south_overall_acc_5fold": 0.75,
+    "south_overall_acc_loro": 0.7,
+    "south_water_agri_acc_5fold": 0.7857,
+    "south_water_agri_cross_errors_5fold": 0,
+    "south_water_agri_cross_errors_loro": 0
+  }
+}

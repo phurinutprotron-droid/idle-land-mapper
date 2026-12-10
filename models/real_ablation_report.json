@@ -1,0 +1,49 @@
+{
+  "n_real_parcels": 11,
+  "s2_only": {
+    "accuracy": 0.3636,
+    "macro_f1": 0.3111
+  },
+  "five_satellites": {
+    "accuracy": 0.5455,
+    "macro_f1": 0.4485
+  },
+  "excluded_classes": [
+    "water"
+  ],
+  "districts_per_class": {
+    "active_agriculture": 2,
+    "built_up": 1,
+    "idle_abandoned": 3,
+    "suspected_tax_farming": 2
+  },
+  "leave_one_district_out": {
+    "baseline": {
+      "n": 11,
+      "correct": 2,
+      "accuracy": 0.18181818181818182,
+      "macro_f1": 0.19642857142857142,
+      "class_recall": {
+        "active_agriculture": 0.25,
+        "built_up": 0.0,
+        "idle_abandoned": 0.0,
+        "suspected_tax_farming": 0.5
+      }
+    },
+    "remote_sensing_svm": {
+      "n": 11,
+      "correct": 4,
+      "accuracy": 0.36363636363636365,
+      "macro_f1": 0.3458333333333333,
+      "class_recall": {
+        "active_agriculture": 0.25,
+        "built_up": 0.0,
+        "idle_abandoned": 0.3333333333333333,
+        "suspected_tax_farming": 1.0
+      }
+    }
+  },
+  "independent_holdout": null,
+  "target_accuracy": 0.9,
+  "target_reached_on_holdout": null
+}

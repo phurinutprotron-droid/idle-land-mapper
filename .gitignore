@@ -1,0 +1,41 @@
+# Python & virtual environments
+.venv/
+.venv_tts/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Video production & media outputs (not part of core GovTech system)
+output/
+video_assets/
+scripts/build_*9x16.py
+scripts/build_*tiktok.py
+scripts/build_promo_video.py
+scripts/fetch_yt_footage.py
+scripts/generate_f5_thai_voice_and_video.py
+*.mp4
+*.m4a
+*.mp3
+*.wav
+
+# Large model binaries (reproducible via scripts/)
+models/*.joblib
+
+# Local secrets & environment
+.env
+*.pem
+*.key
+
+# Private / raw LTAX owner files (PDPA safeguard — NEVER commit real owner data!)
+*ltax*raw*.csv
+*owner*private*.csv
+data/private/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

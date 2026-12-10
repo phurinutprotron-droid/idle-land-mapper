@@ -1,0 +1,13 @@
+parcel_id,lat,lon,district_code,area_rai,est_price_per_sqw,true_class,note
+REAL-001,13.64620,100.68050,bkk_east,10.0,150000,built_up,Mega Bangna อาคาร/คอนกรีต
+REAL-002,13.69410,100.64790,bkk_east,8.0,160000,built_up,Seacon Square ศรีนครินทร์ อาคาร
+REAL-003,13.68850,100.66380,bkk_east,12.0,90000,water,ตระพังแก้ว สวนหลวง ร.9 แหล่งน้ำ
+REAL-004,13.68520,100.66080,bkk_east,10.0,90000,active_agriculture,สวนหลวง ร.9 ไม้ยืนต้นหนาแน่น (ตัวอย่างพุ่มใบแน่น)
+REAL-005,13.71650,100.68450,bkk_east,8.0,85000,active_agriculture,แปลงพืชพรรณหนาแน่น ประเวศ
+REAL-006,13.81850,100.77800,bkk_east,15.0,45000,active_agriculture,แปลงเกษตร โซนมีนบุรีตะวันออก
+REAL-007,14.45500,100.11500,suphanburi,20.0,6000,active_agriculture,นาข้าว/เกษตรลุ่มเจ้าพระยา สุพรรณบุรี
+REAL-008,13.66720,100.64850,bkk_east,6.0,150000,idle_abandoned,แปลงเปิดโล่ง/หญ้าบาง บางนา-ศรีนครินทร์
+REAL-009,14.04500,100.67500,pathumthani,10.0,40000,idle_abandoned,แปลงว่างโซนคลองหลวง-รังสิต ปทุมธานี
+REAL-010,13.12500,100.96500,chonburi,8.0,55000,idle_abandoned,แปลงว่าง/รอพัฒนา ศรีราชา-ชลบุรี (EEC)
+REAL-011,13.72480,100.70820,bkk_east,6.5,75000,suspected_tax_farming,ตัวอย่างแปลงพืชบางในโซนเมืองประเวศ (แก้ label ตามลงพื้นที่จริง)
+REAL-012,13.91200,100.38500,nonthaburi,7.0,50000,suspected_tax_farming,ตัวอย่างแปลงรอยต่อเมืองนนทบุรี (แก้ label ตามลงพื้นที่จริง)

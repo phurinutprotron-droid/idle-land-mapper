@@ -1,0 +1,106 @@
+{
+  "best_model": "RandomForest",
+  "macro_f1": 1.0,
+  "balanced_accuracy": 1.0,
+  "roc_auc_ovr": 1.0,
+  "log_loss": 0.0017,
+  "false_positive_guard": {
+    "target_precision": 0.95,
+    "calibrated_threshold": 0.983,
+    "achieved_precision": 1.0,
+    "achieved_recall": 1.0
+  },
+  "benchmark": [
+    {
+      "Model": "RandomForest",
+      "Macro_F1": 1.0,
+      "Balanced_Acc": 1.0,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0222
+    },
+    {
+      "Model": "ExtraTrees",
+      "Macro_F1": 1.0,
+      "Balanced_Acc": 1.0,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0357
+    },
+    {
+      "Model": "Stacking_Ensemble",
+      "Macro_F1": 1.0,
+      "Balanced_Acc": 1.0,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0017
+    },
+    {
+      "Model": "LightGBM",
+      "Macro_F1": 0.9992,
+      "Balanced_Acc": 0.9991,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0034
+    },
+    {
+      "Model": "XGBoost",
+      "Macro_F1": 0.9992,
+      "Balanced_Acc": 0.9991,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0055
+    },
+    {
+      "Model": "SoftVoting_Ensemble",
+      "Macro_F1": 0.9992,
+      "Balanced_Acc": 0.9991,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0116
+    },
+    {
+      "Model": "HistGBM",
+      "Macro_F1": 0.9984,
+      "Balanced_Acc": 0.9984,
+      "ROC_AUC_OVR": 1.0,
+      "Log_Loss": 0.0059
+    }
+  ],
+  "top_10_features": [
+    {
+      "feature": "dw_crops_vs_shrub_ratio",
+      "importance": 0.1572
+    },
+    {
+      "feature": "sar_vh_vv_ratio_mean",
+      "importance": 0.1088
+    },
+    {
+      "feature": "dw_grass_shrub_mean",
+      "importance": 0.108
+    },
+    {
+      "feature": "dw_crops_mean",
+      "importance": 0.1036
+    },
+    {
+      "feature": "recent_greenup_jump",
+      "importance": 0.1012
+    },
+    {
+      "feature": "ndbi_mean",
+      "importance": 0.0773
+    },
+    {
+      "feature": "ndvi_slope_5yr",
+      "importance": 0.0459
+    },
+    {
+      "feature": "savi_to_ndvi_ratio",
+      "importance": 0.0347
+    },
+    {
+      "feature": "harmonic_rmse",
+      "importance": 0.0263
+    },
+    {
+      "feature": "recent_ndvi_mean",
+      "importance": 0.0242
+    }
+  ]
+}
