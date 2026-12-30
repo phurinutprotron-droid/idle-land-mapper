@@ -9,8 +9,9 @@
  *   - GET  /*                       (Edge-cached static assets with dual-upstream fallback)
  */
 
-const UPSTREAM_PRIMARY = "https://raw.githubusercontent.com/phurinutprotron-droid/idle-land-mapper/main/site";
-const UPSTREAM_FALLBACK = "https://cdn.jsdelivr.net/gh/phurinutprotron-droid/idle-land-mapper@main/site";
+const ASSET_REF = "39398a600c65e3d8b8631b91737b3281323dee0e";
+const UPSTREAM_PRIMARY = `https://raw.githubusercontent.com/phurinutprotron-droid/idle-land-mapper/${ASSET_REF}/site`;
+const UPSTREAM_FALLBACK = `https://cdn.jsdelivr.net/gh/phurinutprotron-droid/idle-land-mapper@${ASSET_REF}/site`;
 const E84_STAC_SEARCH = "https://earth-search.aws.element84.com/v1/search";
 
 const MIME = {
@@ -56,7 +57,7 @@ function jsonResp(obj, status = 200, maxAge = 0) {
 async function fetchUpstreamWithFallback(relPath) {
   for (const base of [UPSTREAM_PRIMARY, UPSTREAM_FALLBACK]) {
     try {
-      const r = await fetch(base + relPath, { cf: { cacheEverything: true, cacheTtl: 600 } });
+      const r = await fetch(base + relPath, { cf: { cacheEverything: true, cacheTtl: 86400 } });
       if (r.ok) return r;
     } catch (_) {
       // try fallback
@@ -501,6 +502,7 @@ export default {
       return jsonResp({
         status: "ok",
         service: "Idle Land Mapper 6.0 — Cloudflare Edge Backend",
+        asset_ref: ASSET_REF.slice(0, 8),
         endpoints: [
           "GET  /api/health",
           "POST /api/optimize-planting",
@@ -558,9 +560,13 @@ export default {
     const upstream = await fetchUpstreamWithFallback(assetPath);
     if (!upstream) return new Response("Not Found", { status: 404 });
 
+    const cacheHdr = ext === ".html"
+      ? "no-cache, must-revalidate"
+      : "public, max-age=3600, s-maxage=86400";
     const headers = new Headers({
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=300, s-maxage=900",
+      "Cache-Control": cacheHdr,
+      "X-Asset-Ref": ASSET_REF.slice(0, 8),
       "X-Content-Type-Options": "nosniff",
       "Access-Control-Allow-Origin": "*",
     });
