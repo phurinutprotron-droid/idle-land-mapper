@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-29T15:36:43.772403+00:00",
+  "province_th": "ขอนแก่น",
+  "province_en": "Khon Kaen",
+  "region_th": "ภาคตะวันออกเฉียงเหนือ",
+  "utm_crs": "EPSG:32648",
+  "bbox_wgs84": [
+    102.776,
+    16.3819,
+    102.896,
+    16.5019
+  ],
+  "n_cells": 756,
+  "area_km2": 189.0,
+  "s2_scenes_used": 5,
+  "landsat_scenes_used": 5,
+  "spatial_cv_mae_c": 1.65,
+  "spatial_cv_r2": 0.5642,
+  "veg_geei_spearman_rho": -0.6249,
+  "mean_lst_c": 40.94,
+  "mean_sim_cooling_c": -0.99,
+  "candidate_cells": 358
+}

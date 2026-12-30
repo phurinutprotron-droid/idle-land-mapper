@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-29T15:36:02.587735+00:00",
+  "province_th": "เชียงใหม่",
+  "province_en": "Chiang Mai",
+  "region_th": "ภาคเหนือ",
+  "utm_crs": "EPSG:32647",
+  "bbox_wgs84": [
+    98.9253,
+    18.7283,
+    99.0453,
+    18.8483
+  ],
+  "n_cells": 728,
+  "area_km2": 182.0,
+  "s2_scenes_used": 5,
+  "landsat_scenes_used": 5,
+  "spatial_cv_mae_c": 0.676,
+  "spatial_cv_r2": 0.8972,
+  "veg_geei_spearman_rho": -0.785,
+  "mean_lst_c": 36.23,
+  "mean_sim_cooling_c": -0.61,
+  "candidate_cells": 520
+}

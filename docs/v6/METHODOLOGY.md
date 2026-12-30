@@ -1,0 +1,13 @@
+# Scientific Methodology (Idle Land Mapper 6.0 — 3-Scale Hierarchical Framework)
+
+## 1. Hierarchical 3-Scale Spatial Design
+To resolve the trade-off between nationwide policy screening and urban microclimate detail across Thailand's `~513,120 km²` territory, we implement a **3-tier satellite intelligence hierarchy**:
+1. **Tier 1 — Nationwide Wall-to-Wall Screening (5×5 km, `n=21,201` cells, 77 provinces):** Fuses NASA MODIS 11A2 (Dry + Wet + Night LST), MODIS 13A1 (NDVI/EVI/NIR/MIR), ESA WorldCover 10m (with 15 km neighborhood built-up density), and Copernicus DEM GLO-90 elevation. Elevation-adjusted regional rural baselines (`-0.0055 °C/m` lapse adjustment) isolate true Urban Heat Island intensity (`UHI °C`) from Northern/Southern topographic climate gradients.
+2. **Tier 2 — City-Scale Wall-to-Wall Prediction (500×500 m UTM grids):** Automatic UTM zone projection (`EPSG:32647` for `lon < 102°E`, `EPSG:32648` for `lon ≥ 102°E`) warping Sentinel-2 L2A, Landsat 8/9 TIRS LST, ESA WorldCover 10m, and Copernicus DEM GLO-30 onto exact `0.25 km²` cells. Demonstrated across 3 distinct regions: **Eastern Bangkok (`2,150` cells)**, **Chiang Mai (`728` cells)**, and **Khon Kaen (`756` cells)**, with on-demand capability for all 77 provinces.
+3. **Tier 3 — Parcel-Scale Multi-Temporal Diagnostics (100 m cores, `n=141` sites, 2023–2026):** Stratified Eastern Bangkok sites (`≥ 350 m` spacing) with 2nd-order Fourier Harmonic Regression, Sentinel-1 SAR backscatter, and an 18-experiment validation suite.
+
+## 2. Four Interconnected Research Modules
+- **Module A (`src/behavior.py`):** Behavioral trajectory classification, land-use consistency (`0–1`), underutilization indicator (`0–100`), and epistemic uncertainty.
+- **Module B (`src/environmental.py`):** Fits spatially cross-validated context-only LST regression to separate *apparent greenness* from *context-adjusted thermal cooling*, plus validates a **non-circular Veg-GEEI** (strictly zero LST input) against independent observed LST (`ρ = -0.7861` nationally; `ρ = -0.698` at 500 m; `ρ = -0.4932` at 100 m).
+- **Module C (`src/simulation.py`):** Blends spatially validated Thermal Ensembles (`RF + ET + Ridge`) with empirical neighborhood-matched canopy controls to project counterfactual restoration scenarios (`ΔLST °C` + 90% prediction intervals). Clearly distinguished as predictive scenarios rather than causal RCT proof.
+- **Module D (`src/prioritization.py`):** Ranks investment targets using cooling gain, population heat exposure, cost-effectiveness, ownership feasibility discounts, and model uncertainty — benchmarked against 5 conventional baselines.

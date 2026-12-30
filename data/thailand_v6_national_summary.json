@@ -1,0 +1,252 @@
+{
+  "generated_at_utc": "2026-12-29T15:35:08.055368+00:00",
+  "scope": "All of Thailand (77 Provinces, 6 Regions, 5x5 km Wall-to-Wall Real Multi-Satellite Grid)",
+  "total_cells": 21201,
+  "total_area_km2": 530025,
+  "provinces_covered": 77,
+  "regions_covered": 6,
+  "spatial_cv_thermal_metrics": {
+    "cv_strategy": "5-Fold Spatial GroupKFold (0.5° x 0.5° ~ 55x55 km macro-blocks)",
+    "n_spatial_blocks": 235,
+    "mae_c": 0.777,
+    "rmse_c": 1.007,
+    "r2": 0.8893,
+    "mbe_c": 0.003,
+    "ci90_halfwidth_c": 1.6
+  },
+  "external_validity_veg_geei": {
+    "spearman_rho_vs_observed_modis_lst": -0.7861,
+    "p_value": 0.0
+  },
+  "national_averages": {
+    "mean_lst_c": 31.1,
+    "mean_dry_lst_c": 33.84,
+    "mean_night_lst_c": 23.13,
+    "mean_ndvi": 0.587,
+    "mean_veg_geei": 72.7,
+    "mean_sim_cooling_park_c": -0.19,
+    "tier1_cells": 3202,
+    "urban_fringe_opportunity_cells": 699
+  },
+  "prioritization_benchmark": {
+    "top_k_pct": 20,
+    "top_k_cells": 4240,
+    "v6_priority_mean_impact": 8.591,
+    "highest_lst_mean_impact": 8.054,
+    "lowest_ndvi_mean_impact": 5.247,
+    "population_first_mean_impact": 4.743,
+    "random_mean_impact": 2.627,
+    "v6_gain_vs_random_pct": 227.0,
+    "v6_gain_vs_highest_lst_pct": 6.7,
+    "v6_gain_vs_lowest_ndvi_pct": 63.7,
+    "v6_gain_vs_pop_first_pct": 81.1
+  },
+  "region_metrics": {
+    "กรุงเทพฯ และปริมณฑล": {
+      "n_cells": 304,
+      "area_km2": 7600,
+      "mae_c": 1.071,
+      "rmse_c": 1.371,
+      "r2": 0.4405,
+      "mean_lst_c": 34.39,
+      "mean_dry_lst_c": 35.27,
+      "mean_uhi_c": 1.05
+    },
+    "ภาคกลาง": {
+      "n_cells": 5097,
+      "area_km2": 127425,
+      "mae_c": 0.84,
+      "rmse_c": 1.082,
+      "r2": 0.9041,
+      "mean_lst_c": 31.52,
+      "mean_dry_lst_c": 34.34,
+      "mean_uhi_c": 3.22
+    },
+    "ภาคตะวันออก": {
+      "n_cells": 1444,
+      "area_km2": 36100,
+      "mae_c": 0.943,
+      "rmse_c": 1.247,
+      "r2": 0.7024,
+      "mean_lst_c": 30.69,
+      "mean_dry_lst_c": 32.22,
+      "mean_uhi_c": 0.9
+    },
+    "ภาคเหนือ": {
+      "n_cells": 4695,
+      "area_km2": 117375,
+      "mae_c": 0.718,
+      "rmse_c": 0.91,
+      "r2": 0.8811,
+      "mean_lst_c": 29.73,
+      "mean_dry_lst_c": 32.8,
+      "mean_uhi_c": 0.71
+    },
+    "ภาคตะวันออกเฉียงเหนือ": {
+      "n_cells": 6726,
+      "area_km2": 168150,
+      "mae_c": 0.7,
+      "rmse_c": 0.904,
+      "r2": 0.7769,
+      "mean_lst_c": 32.86,
+      "mean_dry_lst_c": 36.57,
+      "mean_uhi_c": 1.35
+    },
+    "ภาคใต้": {
+      "n_cells": 2935,
+      "area_km2": 73375,
+      "mae_c": 0.826,
+      "rmse_c": 1.064,
+      "r2": 0.6964,
+      "mean_lst_c": 28.42,
+      "mean_dry_lst_c": 29.05,
+      "mean_uhi_c": 0.2
+    }
+  },
+  "top_10_priority_provinces": [
+    {
+      "province_th": "กรุงเทพมหานคร",
+      "province_en": "Bangkok",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 27,
+      "mean_lst_c": 36.18,
+      "mean_dry_lst_c": 36.8,
+      "mean_uhi_c": 2.84,
+      "mean_veg_geei": 26.43,
+      "mean_sim_cool_c": -0.51,
+      "mean_priority": 62.14,
+      "tier1_cells": 27
+    },
+    {
+      "province_th": "นนทบุรี",
+      "province_en": "Nonthaburi",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 36,
+      "mean_lst_c": 35.26,
+      "mean_dry_lst_c": 35.6,
+      "mean_uhi_c": 1.92,
+      "mean_veg_geei": 40.78,
+      "mean_sim_cool_c": -0.43,
+      "mean_priority": 56.01,
+      "tier1_cells": 35
+    },
+    {
+      "province_th": "สมุทรปราการ",
+      "province_en": "Samut Prakan",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 39,
+      "mean_lst_c": 34.82,
+      "mean_dry_lst_c": 35.41,
+      "mean_uhi_c": 1.47,
+      "mean_veg_geei": 30.05,
+      "mean_sim_cool_c": -0.56,
+      "mean_priority": 52.77,
+      "tier1_cells": 33
+    },
+    {
+      "province_th": "ปทุมธานี",
+      "province_en": "Pathum Thani",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 76,
+      "mean_lst_c": 33.88,
+      "mean_dry_lst_c": 34.67,
+      "mean_uhi_c": 0.53,
+      "mean_veg_geei": 52.21,
+      "mean_sim_cool_c": -0.33,
+      "mean_priority": 40.18,
+      "tier1_cells": 48
+    },
+    {
+      "province_th": "พระนครศรีอยุธยา",
+      "province_en": "Phra Nakhon Si Ayutthaya",
+      "region_th": "ภาคกลาง",
+      "n_cells": 67,
+      "mean_lst_c": 32.88,
+      "mean_dry_lst_c": 34.21,
+      "mean_uhi_c": 3.21,
+      "mean_veg_geei": 56.49,
+      "mean_sim_cool_c": -0.25,
+      "mean_priority": 37.82,
+      "tier1_cells": 31
+    },
+    {
+      "province_th": "สมุทรสาคร",
+      "province_en": "Samut Sakhon",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 28,
+      "mean_lst_c": 34.47,
+      "mean_dry_lst_c": 34.77,
+      "mean_uhi_c": 1.12,
+      "mean_veg_geei": 48.75,
+      "mean_sim_cool_c": -0.48,
+      "mean_priority": 36.43,
+      "tier1_cells": 14
+    },
+    {
+      "province_th": "ลพบุรี",
+      "province_en": "Lop Buri",
+      "region_th": "ภาคกลาง",
+      "n_cells": 223,
+      "mean_lst_c": 34.8,
+      "mean_dry_lst_c": 39.12,
+      "mean_uhi_c": 5.57,
+      "mean_veg_geei": 57.83,
+      "mean_sim_cool_c": -0.38,
+      "mean_priority": 35.87,
+      "tier1_cells": 162
+    },
+    {
+      "province_th": "นครสวรรค์",
+      "province_en": "Nakhon Sawan",
+      "region_th": "ภาคกลาง",
+      "n_cells": 328,
+      "mean_lst_c": 34.56,
+      "mean_dry_lst_c": 38.46,
+      "mean_uhi_c": 5.2,
+      "mean_veg_geei": 52.33,
+      "mean_sim_cool_c": -0.22,
+      "mean_priority": 35.02,
+      "tier1_cells": 211
+    },
+    {
+      "province_th": "นครปฐม",
+      "province_en": "Nakhon Pathom",
+      "region_th": "กรุงเทพฯ และปริมณฑล",
+      "n_cells": 98,
+      "mean_lst_c": 33.78,
+      "mean_dry_lst_c": 35.28,
+      "mean_uhi_c": 0.45,
+      "mean_veg_geei": 61.25,
+      "mean_sim_cool_c": -0.36,
+      "mean_priority": 33.42,
+      "tier1_cells": 45
+    },
+    {
+      "province_th": "สุพรรณบุรี",
+      "province_en": "Suphan Buri",
+      "region_th": "ภาคกลาง",
+      "n_cells": 205,
+      "mean_lst_c": 33.56,
+      "mean_dry_lst_c": 36.03,
+      "mean_uhi_c": 4.12,
+      "mean_veg_geei": 55.63,
+      "mean_sim_cool_c": -0.22,
+      "mean_priority": 33.24,
+      "tier1_cells": 103
+    }
+  ],
+  "harvest_provenance": {
+    "harvested_at_utc": "2026-12-29T15:34:46.384498+00:00",
+    "modis_11a2_dry_scenes": 100,
+    "modis_11a2_wet_scenes": 120,
+    "modis_13a1_dry_scenes": 63,
+    "modis_13a1_wet_scenes": 70,
+    "cop_dem_glo90_tiles": 122,
+    "sources": [
+      "ESA WorldCover 10m v2.0 (Microsoft Planetary Computer)",
+      "NASA MODIS Terra/Aqua LST 8-Day 1 km — modis-11A2-061 (Wet Aug–Oct 2024 & Dry Feb–Apr 2025)",
+      "NASA MODIS Terra/Aqua Vegetation Indices 16-Day 500 m — modis-13A1-061 (2024–2025)",
+      "Copernicus DEM GLO-90 (European Space Agency / Microsoft Planetary Computer)"
+    ]
+  }
+}

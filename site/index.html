@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idle Land Mapper 6.0 — All-Thailand Cooling, Planting AI &amp; Forest Watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <style>
+    :root {
+      --paper: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-muted: #F0EFE9;
+      --ink: #18181B;
+      --muted: #52525B;
+      --rule: #E2E0D8;
+      --pine: #1B4332;
+      --pine-mid: #2D6A4F;
+      --pine-soft: #EEF5F0;
+      --heat: #B84A27;
+      --heat-soft: #FDF1EC;
+      --slate: #2E5266;
+      --slate-soft: #EEF4F8;
+      --ochre: #A16207;
+      --ochre-soft: #FEF9EC;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--paper); color: var(--ink);
+      font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Left Editorial Sidebar */
+    .sidebar {
+      width: 280px; flex-shrink: 0;
+      background: var(--surface); border-right: 1px solid var(--rule);
+      padding: 24px 18px; display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.70rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--pine-mid); margin-bottom: 4px;
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 700; margin: 2px 0 4px 0; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.80rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+    .rule { border: 0; border-top: 1px solid var(--rule); margin: 14px 0; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; text-align: left; border: 1px solid transparent;
+      background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 0.86rem; font-weight: 500;
+      padding: 9px 11px; border-radius: 6px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-muted); }
+    .nav-btn.active {
+      background: var(--pine-soft); border-color: #C7DEC9;
+      color: var(--pine); font-weight: 600;
+    }
+    .nav-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; color: var(--muted); margin-right: 6px; }
+    .nav-btn.active .nav-num { color: var(--pine); }
+
+    .sidebar-foot {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule);
+      font-size: 0.74rem; color: var(--muted); line-height: 1.55;
+    }
+
+    /* Main Content */
+    .main { flex: 1; min-width: 0; padding: 28px 34px 48px 34px; max-width: 1360px; }
+    .page-header { margin-bottom: 20px; }
+    .page-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 6px 0; }
+    .page-lead { font-size: 0.92rem; color: var(--muted); line-height: 1.55; margin: 0 0 12px 0; max-width: 920px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 500; border: 1px solid transparent;
+    }
+    .pill-obs { background: var(--pine-soft); color: var(--pine); border-color: #C7DEC9; }
+    .pill-pred { background: var(--slate-soft); color: var(--slate); border-color: #C4D6E2; }
+    .pill-sim { background: var(--ochre-soft); color: var(--ochre); border-color: #E7D4A8; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.76rem; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', monospace; font-size: 1.42rem; font-weight: 600; color: var(--ink); }
+    .kpi-sub { font-size: 0.74rem; color: var(--pine-mid); margin-top: 3px; }
+
+    /* Controls & Cards */
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 16px;
+    }
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+    .ctrl-group label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+    .ctrl-group select, .ctrl-group input[type="search"] {
+      font-family: inherit; font-size: 0.85rem; padding: 6px 10px;
+      border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink);
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 16px 18px; margin-bottom: 16px;
+    }
+    .card-muted {
+      background: var(--surface-muted); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 13px 16px; margin-bottom: 16px; font-size: 0.84rem; line-height: 1.6; color: #27272A;
+    }
+    .card-heat { border-left: 4px solid var(--heat); }
+    .card h3 { font-size: 1.02rem; font-weight: 600; margin: 0 0 10px 0; }
+    .two-col { display: grid; grid-template-columns: 1.05fr 1.65fr; gap: 16px; }
+    .two-col-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .plot-box { width: 100%; min-height: 460px; }
+    .plot-box-sm { width: 100%; min-height: 310px; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      position: sticky; top: 0; background: var(--surface-muted); color: var(--muted);
+      font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid #ECEAE3; white-space: nowrap; }
+    tr:hover td { background: #FAF9F6; }
+    .num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+    .badge-crit { background: var(--heat-soft); color: var(--heat); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.74rem; }
+    .badge-ok { background: var(--pine-soft); color: var(--pine); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.74rem; }
+
+    /* Figure Gallery */
+    .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .fig-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; }
+    .fig-card img { width: 100%; height: auto; border-radius: 4px; border: 1px solid #ECEAE3; cursor: zoom-in; }
+    .fig-cap { font-size: 0.80rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+    .formula-box {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.80rem;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+      padding: 10px 14px; overflow-x: auto; line-height: 1.75; margin: 8px 0;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .loading-note { font-size: 0.9rem; color: var(--muted); padding: 24px 0; }
+
+    @media (max-width: 980px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--rule); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+      .main { padding: 18px 16px 36px 16px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .two-col-eq, .fig-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="eyebrow">ALL-THAILAND GEOSPATIAL AI RESEARCH</div>
+    <div class="brand-title">Idle Land Mapper 6.0</div>
+    <div class="brand-sub">All-Thailand Urban Heat Mitigation, Prescriptive Planting AI &amp; Forest Watch</div>
+    <hr class="rule" />
+    <nav class="nav-list" id="navList">
+      <button class="nav-btn active" data-view="v1"><span class="nav-num">01</span>แผนที่ทำนายทั่วไทย (77 จว.)</button>
+      <button class="nav-btn" data-view="v2"><span class="nav-num">02</span>เจาะลึก 500×500 ม. (3 เมือง)</button>
+      <button class="nav-btn" data-view="v3"><span class="nav-num">03</span>แนะนำจุดปลูกจริง (Module E)</button>
+      <button class="nav-btn" data-view="v4"><span class="nav-num">04</span>ตรวจจับรุกพื้นที่ป่า (Module F)</button>
+      <button class="nav-btn" data-view="v5"><span class="nav-num">05</span>ผลวิจัย 18 การทดลอง &amp; กราฟ</button>
+    </nav>
+    <div class="sidebar-foot">
+      <strong>ขอบเขตจริยธรรมและกฎหมาย</strong><br />
+      แสดงผลเป็นตัวชี้วัดคัดกรองเชิงสถิติจากข้อมูลดาวเทียมเปิดจริง 100% เพื่อการฟื้นฟูสิ่งแวดล้อมและเตือนภัยป่าไม้
+      ไม่ระบุข้อมูลเจ้าของที่ดิน (PDPA) และไม่กล่าวหาการกระทำผิดกฎหมายโดยอัตโนมัติ
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="loadingMsg" class="loading-note">กำลังโหลดข้อมูลดาวเทียมจริงทั่วประเทศไทย...</div>
+
+    <!-- VIEW 01: ALL-THAILAND 77 PROVINCES -->
+    <section id="v1" class="view-section active">
+      <div class="page-header">
+        <div class="eyebrow">01 / ALL-THAILAND WALL-TO-WALL • 77 PROVINCES • ~530,025 KM²</div>
+        <h1 class="page-title">แผนที่ทำนายศักยภาพลดความร้อนและจัดลำดับลงทุนทั่วประเทศไทย</h1>
+        <p class="page-lead">ครอบคลุมทั้ง 77 จังหวัด 6 ภูมิภาค (21,201 ช่องจริง 5×5 กม.) จาก NASA MODIS LST 1 กม., MODIS NDVI/EVI 500 ม., ESA WorldCover 10 ม. และ Copernicus DEM 90 ม.</p>
+        <div class="pills">
+          <span class="pill pill-obs">Observed: ดาวเทียมจริง</span>
+          <span class="pill pill-pred">Predicted: โมเดล Spatial CV</span>
+          <span class="pill pill-sim">Simulated: ฉากทัศน์ลดร้อน</span>
+        </div>
+      </div>
+      <div class="kpi-grid" id="v1Kpis"></div>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="v1Layer">ชั้นข้อมูลบนแผนที่</label>
+          <select id="v1Layer">
+            <option value="7">คะแนนจัดลำดับลงทุน (Priority 0–100) [Decision]</option>
+            <option value="2">อุณหภูมิพื้นผิวฤดูแล้ง (MODIS Dry LST °C) [Observed]</option>
+            <option value="3">อุณหภูมิพื้นผิวเฉลี่ยทั้งปี (Mean LST °C) [Observed]</option>
+            <option value="4">ความเข้มเกาะความร้อนเทียบชนบท (UHI °C) [Observed]</option>
+            <option value="5">ดัชนีประสิทธิภาพพืชพรรณ (Veg-GEEI 0–100) [Observed]</option>
+            <option value="6">ศักยภาพลดร้อนเมื่อฟื้นฟูพื้นที่สีเขียว (ΔLST °C) [Simulated]</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="v1Region">กรองภูมิภาค</label>
+          <select id="v1Region"><option value="ALL">ทุกภูมิภาค (6 ภูมิภาค)</option></select>
+        </div>
+        <div class="ctrl-group">
+          <label for="v1Search">ค้นหาจังหวัดในตาราง</label>
+          <input type="search" id="v1Search" placeholder="พิมพ์ชื่อจังหวัด เช่น เชียงใหม่..." />
+        </div>
+      </div>
+      <div class="card"><div id="v1Map" class="plot-box"></div></div>
+      <div class="two-col">
+        <div class="card">
+          <h3>ความแม่นยำ Spatial CV รายภูมิภาค (บล็อก 55 กม.)</h3>
+          <div id="v1RegChart" class="plot-box-sm"></div>
+        </div>
+        <div class="card">
+          <h3>อันดับ 77 จังหวัดทั่วไทย (เรียงตาม Priority)</h3>
+          <div class="tbl-wrap"><table id="v1ProvTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 02: 500x500M 3 CITIES -->
+    <section id="v2" class="view-section">
+      <div class="page-header">
+        <div class="eyebrow">02 / HIGH-RESOLUTION 500M × 500M • CROSS-REGION UTM 47N &amp; 48N</div>
+        <h1 class="page-title">เจาะลึกแผนที่ทำนายระดับ 500×500 เมตร ข้าม 3 ภูมิภาค</h1>
+        <p class="page-lead">ประมวลผลทุกช่อง 0.25 ตร.กม. จาก Sentinel-2 L2A, Landsat 8/9 Thermal LST, ESA WorldCover 10 ม. และ Copernicus DEM GLO-30 (โหมดออนไลน์แสดง 3 เมืองหลัก; โหมด Python สแกนสดได้ครบ 77 จังหวัด)</p>
+        <div class="pills">
+          <span class="pill pill-obs">Observed: Landsat 8/9 &amp; Sentinel-2</span>
+          <span class="pill pill-pred">Predicted: 500m Spatial CV</span>
+          <span class="pill pill-sim">Simulated: Pocket Park ΔLST</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="v2City">เลือกเมือง 500×500 ม.</label>
+          <select id="v2City">
+            <option value="eastern_bangkok">กรุงเทพฯ ตะวันออก (2,150 ช่อง • 537.5 ตร.กม.)</option>
+            <option value="chiang_mai">เชียงใหม่ (728 ช่อง • 182.0 ตร.กม.)</option>
+            <option value="khon_kaen">ขอนแก่น (756 ช่อง • 189.0 ตร.กม.)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="v2Layer">ชั้นข้อมูล</label>
+          <select id="v2Layer">
+            <option value="6">คะแนนจัดลำดับลงทุน (Priority 0–100)</option>
+            <option value="3">อุณหภูมิพื้นผิว Landsat LST (°C)</option>
+            <option value="4">ดัชนี Veg-GEEI / GEEI (0–100)</option>
+            <option value="5">จำลองลดร้อน Pocket Park (ΔLST °C)</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid" id="v2Kpis"></div>
+      <div class="card"><div id="v2Map" class="plot-box"></div></div>
+      <div class="card">
+        <h3>20 พิกัดเร่งด่วนระดับ 500×500 ม.</h3>
+        <div class="tbl-wrap"><table id="v2TopTable"></table></div>
+      </div>
+    </section>
+
+    <!-- VIEW 03: MODULE E PLANTING OPTIMIZER -->
+    <section id="v3" class="view-section">
+      <div class="page-header">
+        <div class="eyebrow">03 / MODULE E • PHYSICAL PLANTABILITY, COOLING SPILLOVER &amp; SUBMODULAR AI</div>
+        <h1 class="page-title">แนะนำพิกัดที่ปลูกได้จริงเพื่อลดร้อนวงกว้างและกักเก็บคาร์บอนสูงสุด</h1>
+        <p class="page-lead">คัดกรองพื้นที่ปลูกได้จริงจาก ESA WorldCover 10 ม. + NDMI + DEM แล้วจัดเครือข่ายจุดปลูกด้วย Submodular Lazy-Greedy Optimizer (Nemhauser et al., 1978) เพื่อลดการซ้อนทับของรัศมีความเย็น (Doick et al., 2014) และเพิ่มคาร์บอน (IPCC / อบก. T-VER)</p>
+      </div>
+      <div class="kpi-grid" id="v3Kpis"></div>
+      <div class="two-col-eq">
+        <div class="card">
+          <h3>รัศมีความเย็นแผ่วงกว้าง &amp; 25 พิกัดปลูกจริง (กทม. ตะวันออก 500 ม.)</h3>
+          <div id="v3Map" class="plot-box"></div>
+        </div>
+        <div class="card">
+          <h3>เทียบประสิทธิภาพเครือข่ายกับ 4 วิธีเดิม &amp; เส้น Pareto Frontier</h3>
+          <div id="v3BenchChart" class="plot-box-sm" style="min-height:230px;"></div>
+          <div id="v3ParetoChart" class="plot-box-sm" style="min-height:230px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>รายการพิกัดแนะนำให้ปลูกจริง อันดับ #1–#25 (ปลูกได้จริง 100%)</h3>
+        <div class="tbl-wrap"><table id="v3SitesTable"></table></div>
+      </div>
+      <div class="card-muted">
+        <strong>สูตรคณิตศาสตร์หลักของ Module E:</strong>
+        <div class="formula-box">
+          1. Plantable Area:  A_plant(i) = A_cell × clip(0.85·Grass + 0.25·Crop_fringe + 0.08·Built_&lt;85%) × I(Water&lt;35% ∧ Tree&lt;60%)<br />
+          2. Cooling Plume:   ΔT(i→j) = ΔT_0(i) · η_plant(i) · exp(-d_ij / L_i)   [Doick, Peace &amp; Hutchings 2014, DOI: 10.1016/j.scitotenv.2014.06.048]<br />
+          3. Carbon Co-Benefit: ΔC_i = 0.85 · A_plant(i) · s_i · r_CO2(type)  [3.5–13.0 tCO2e/ha/yr, IPCC AFOLU / TGO T-VER-S-TOOL-01-01]<br />
+          4. Submodular Network: max_{|S|=K} F(S) = (1-λ)·CoolNet(S) + λ·ΣΔC_i   [(1-1/e) ≈ 63.2% bound, Nemhauser et al. 1978, DOI: 10.1007/BF01588971]
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 04: MODULE F FOREST ENCROACHMENT -->
+    <section id="v4" class="view-section">
+      <div class="page-header">
+        <div class="eyebrow">04 / MODULE F • ALL-THAILAND FOREST ENCROACHMENT EARLY-WARNING (2020–2025)</div>
+        <h1 class="page-title">ระบบตรวจจับและแจ้งเตือนความเสี่ยงรุกพื้นที่ป่าทั่วประเทศไทย (77 จังหวัด)</h1>
+        <p class="page-lead">ติดตามพื้นที่ป่า 14,367 ช่อง (~359,175 ตร.กม.) เทียบฐานปี 2020–2021 กับ 2024–2025 ด้วย ΔNDVI ฤดูฝน (ตัดผลป่าผลัดใบหน้าแล้ง) + ΔLST ปรับอากาศรายภาค + NASA MODIS Burned Area (64A1) &amp; Active Fire (14A2) + Isolation Forest</p>
+      </div>
+      <div class="kpi-grid" id="v4Kpis"></div>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="v4Region">กรองภูมิภาค</label>
+          <select id="v4Region"><option value="ALL">ทุกภูมิภาคทั่วประเทศ</option></select>
+        </div>
+        <div class="ctrl-group">
+          <label for="v4Tier">ระดับการแสดงผล</label>
+          <select id="v4Tier">
+            <option value="50">เฉพาะจุดแจ้งเตือน (Critical + High ≥ 50)</option>
+            <option value="70">เฉพาะจุดเร่งด่วนมาก (Critical ≥ 70)</option>
+            <option value="0">แสดงจุดแจ้งเตือนพร้อมพื้นหลังป่าทั้งหมด</option>
+          </select>
+        </div>
+      </div>
+      <div class="card"><div id="v4Map" class="plot-box"></div></div>
+      <div class="two-col">
+        <div class="card">
+          <h3>อันดับจังหวัดเสี่ยงรุกพื้นที่ป่า (Top 15)</h3>
+          <div class="tbl-wrap"><table id="v4ProvTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>40 พิกัดแจ้งเตือนเร่งด่วนสูงสุด (Ranger Patrol Shortlist)</h3>
+          <div class="tbl-wrap"><table id="v4HotTable"></table></div>
+        </div>
+      </div>
+      <div class="card-muted">
+        <strong>หมายเหตุด้านกฎหมายและวิชาการ:</strong> ผลลัพธ์เป็นระบบคัดกรองเตือนภัยล่วงหน้าจากดาวเทียมเพื่อช่วยเจ้าหน้าที่จัดลำดับการลงตรวจพื้นที่
+        (ในแอป Python ยังมีปุ่มซูมตรวจ Sentinel-2 ก่อน–หลัง 20 ม. แบบล็อกฤดูกาลเดียวกัน Same-Season Match) ต้องซ้อนทับแนวเขตป่าตามกฎหมายและตรวจสอบภาคสนามก่อนดำเนินการทางกฎหมายเสมอ
+      </div>
+    </section>
+
+    <!-- VIEW 05: 18 EXPERIMENTS & 300-DPI FIGURES -->
+    <section id="v5" class="view-section">
+      <div class="page-header">
+        <div class="eyebrow">05 / SCIENTIFIC VALIDATION, 18 EXPERIMENTS &amp; 300-DPI FIGURES</div>
+        <h1 class="page-title">ผลการตรวจสอบความถูกต้องทางวิทยาศาสตร์และชุดกราฟ 300 DPI</h1>
+        <p class="page-lead">รายงานผลทั้งจุดแข็งและข้อค้นพบเชิงลบ (Negative Findings) ภายใต้ Spatial GroupKFold, Temporal Holdout, Cloud/SAR Resilience พร้อมชุดกราฟความละเอียดสูงทั้ง 7 รูป</p>
+      </div>
+      <div class="kpi-grid" id="v5Kpis"></div>
+      <div class="card card-heat">
+        <div class="eyebrow" style="color:var(--heat);">HONEST NEGATIVE FINDINGS &amp; LIMITATIONS</div>
+        <ul id="v5NegList" style="margin:6px 0 0 18px;font-size:0.86rem;line-height:1.65;"></ul>
+      </div>
+      <div class="two-col-eq">
+        <div class="card">
+          <h3>เปรียบเทียบโมเดลจำแนกพื้นผิว (Spatial GroupKFold)</h3>
+          <div class="tbl-wrap"><table id="v5ModelTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>แหล่งที่มาข้อมูลดาวเทียมจริง (Data Provenance Registry)</h3>
+          <div class="tbl-wrap"><table id="v5ProvTable"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>ชุดกราฟวิจัยความละเอียดสูง 300 DPI (คลิกที่ภาพเพื่อเปิดดูเต็มจอ)</h3>
+        <div class="fig-grid" id="v5FigGrid"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STATE = { nat: null, c500: null, modE: null, modF: null, exp: null, rendered: {} };
+const FONT = 'IBM Plex Sans Thai, sans-serif';
+const PINE = '#1B4332', HEAT = '#B84A27', SLATE = '#2E5266', INK = '#18181B';
+
+function fmt(n, d = 1) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtInt(n) { return Math.round(Number(n)).toLocaleString('en-US'); }
+
+function setKpis(elId, items) {
+  document.getElementById(elId).innerHTML = items.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+function renderTable(elId, headers, rows) {
+  const thead = '<thead><tr>' + headers.map(h => `<th class="${h.num ? 'num' : ''}">${h.label}</th>`).join('') + '</tr></thead>';
+  const tbody = '<tbody>' + rows.map(r => '<tr>' + r.map((v, i) => `<td class="${headers[i].num ? 'num' : ''}">${v}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  document.getElementById(elId).innerHTML = thead + tbody;
+}
+
+/* ---------- VIEW 01: NATIONAL ---------- */
+function drawV1() {
+  const nat = STATE.nat;
+  const s = nat.summary, cv = s.spatial_cv_thermal_metrics, b = s.prioritization_benchmark, g = s.external_validity_veg_geei;
+  setKpis('v1Kpis', [
+    { label: 'พื้นที่ทำนายทั่วไทย', val: `${fmtInt(s.total_cells)} ช่อง`, sub: `~${fmtInt(s.total_area_km2)} ตร.กม. • 77 จังหวัด` },
+    { label: 'พื้นที่เร่งด่วน Tier 1', val: `${fmtInt(s.national_averages.tier1_cells)} ช่อง`, sub: `รอยต่อเมืองศักยภาพ ${fmtInt(s.national_averages.urban_fringe_opportunity_cells)} ช่อง` },
+    { label: 'ความแม่นยำอุณหภูมิ (Spatial CV)', val: `MAE ${cv.mae_c.toFixed(2)} °C`, sub: `R² = ${cv.r2.toFixed(3)} • Veg-GEEI ρ = ${g.spearman_rho_vs_observed_modis_lst.toFixed(2)}` },
+    { label: 'ความคุ้มค่าจัดลำดับ (Top 20%)', val: `+${b.v6_gain_vs_random_pct.toFixed(1)}%`, sub: `+${b.v6_gain_vs_highest_lst_pct.toFixed(1)}% เทียบจุดร้อนสุด` },
+  ]);
+
+  const regSel = document.getElementById('v1Region');
+  if (regSel.options.length === 1) {
+    nat.regions.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; regSel.appendChild(o); });
+  }
+  updateV1MapAndTable();
+
+  // Regional bar chart
+  const rm = s.region_metrics;
+  const rNames = Object.keys(rm);
+  Plotly.newPlot('v1RegChart', [{
+    type: 'bar', orientation: 'h',
+    y: rNames, x: rNames.map(r => rm[r].mean_dry_lst_c),
+    text: rNames.map(r => `${rm[r].mean_dry_lst_c.toFixed(1)}°C (R²=${rm[r].r2.toFixed(2)})`),
+    textposition: 'outside',
+    marker: { color: rNames.map(r => rm[r].mean_dry_lst_c >= 35 ? HEAT : '#2D6A4F') },
+  }], {
+    margin: { l: 135, r: 80, t: 16, b: 36 }, height: 320,
+    xaxis: { title: 'MODIS Dry LST เฉลี่ย (°C)', range: [0, 46], gridcolor: '#ECEAE3' },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, color: INK, size: 11 }
+  }, { responsive: true, displayModeBar: false });
+}
+
+function updateV1MapAndTable() {
+  const nat = STATE.nat;
+  const colIdx = Number(document.getElementById('v1Layer').value);
+  const regVal = document.getElementById('v1Region').value;
+  const q = document.getElementById('v1Search').value.trim().toLowerCase();
+
+  const layerMeta = {
+    7: { name: 'Priority', scale: 'YlOrRd' },
+    2: { name: 'Dry LST (°C)', scale: 'YlOrRd' },
+    3: { name: 'Mean LST (°C)', scale: 'YlOrRd' },
+    4: { name: 'UHI (°C)', scale: 'RdYlBu', rev: true },
+    5: { name: 'Veg-GEEI', scale: 'YlGn' },
+    6: { name: 'ΔLST (°C)', scale: 'GnBu', rev: true },
+  }[colIdx];
+
+  const rTarget = regVal === 'ALL' ? -1 : nat.regions.indexOf(regVal);
+  const pts = rTarget < 0 ? nat.points : nat.points.filter(p => p[8] === rTarget);
+
+  Plotly.newPlot('v1Map', [{
+    type: 'scattermap', mode: 'markers',
+    lat: pts.map(p => p[0]), lon: pts.map(p => p[1]),
+    marker: {
+      size: pts.length > 3000 ? 5 : 7, opacity: 0.84,
+      color: pts.map(p => p[colIdx]), colorscale: layerMeta.scale, reversescale: !!layerMeta.rev,
+      colorbar: { title: layerMeta.name, thickness: 12, len: 0.78 }
+    },
+    text: pts.map(p => `<b>จ.${nat.provinces_index[p[9]]}</b> (${nat.regions[p[8]]})<br>Dry LST: ${p[2]}°C | UHI: ${p[4]>=0?'+':''}${p[4]}°C<br>Veg-GEEI: ${p[5]} | ΔLST: ${p[6]}°C | Priority: <b>${p[7]}</b>`),
+    hoverinfo: 'text',
+  }], {
+    map: { style: 'carto-positron', center: { lat: pts.length ? pts.reduce((a,b)=>a+b[0],0)/pts.length : 13.5, lon: pts.length ? pts.reduce((a,b)=>a+b[1],0)/pts.length : 100.8 }, zoom: rTarget < 0 ? 4.9 : 6.1 },
+    margin: { l: 0, r: 0, t: 4, b: 0 }, height: 500, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT }
+  }, { responsive: true });
+
+  const provs = nat.provinces_table.filter(r =>
+    (regVal === 'ALL' || r.region_th === regVal) &&
+    (!q || r.province_th.toLowerCase().includes(q) || r.province_en.toLowerCase().includes(q))
+  );
+  renderTable('v1ProvTable', [
+    { label: 'จังหวัด' }, { label: 'ภูมิภาค' }, { label: 'Dry LST (°C)', num: true },
+    { label: 'UHI (°C)', num: true }, { label: 'Veg-GEEI', num: true },
+    { label: 'ΔLST (°C)', num: true }, { label: 'Priority', num: true }, { label: 'Tier 1', num: true }
+  ], provs.map(r => [
+    `<b>${r.province_th}</b>`, r.region_th, fmt(r.dry_lst, 1),
+    (r.uhi >= 0 ? '+' : '') + fmt(r.uhi, 2), fmt(r.veg_geei, 1),
+    fmt(r.sim_cool, 2), `<b>${fmt(r.priority, 1)}</b>`, fmtInt(r.tier1)
+  ]));
+}
+
+/* ---------- VIEW 02: 500M CITIES ---------- */
+function drawV2() {
+  const key = document.getElementById('v2City').value;
+  const colIdx = Number(document.getElementById('v2Layer').value);
+  const c = STATE.c500[key];
+  const cells = c.cells;
+
+  setKpis('v2Kpis', [
+    { label: `กริด 500×500 ม. (${c.name_th})`, val: `${fmtInt(c.n_cells)} ช่อง`, sub: `${fmt(c.area_km2, 1)} ตร.กม. • ${c.utm}` },
+    { label: 'ความแม่นยำอุณหภูมิ (Spatial CV)', val: `MAE ${c.mae_c.toFixed(2)} °C`, sub: `R² = ${c.r2.toFixed(3)}` },
+    { label: 'Non-Circular Veg-GEEI vs LST', val: `ρ = ${c.geei_rho.toFixed(3)}`, sub: 'สหสัมพันธ์เชิงลบยืนยันความเที่ยงตรง' },
+    { label: 'ช่องศักยภาพฟื้นฟู', val: `${fmtInt(cells.filter(x => x[8] === 1).length)} ช่อง`, sub: c.gain_random_pct ? `Top 20% ดีกว่าสุ่ม +${c.gain_random_pct}%` : 'Sentinel-2 + Landsat + WorldCover' },
+  ]);
+
+  const lMeta = {
+    6: { name: 'Priority', scale: 'YlOrRd' },
+    3: { name: 'LST (°C)', scale: 'YlOrRd' },
+    4: { name: 'GEEI', scale: 'YlGn' },
+    5: { name: 'ΔLST (°C)', scale: 'GnBu', rev: true },
+  }[colIdx];
+
+  Plotly.newPlot('v2Map', [{
+    type: 'scattermap', mode: 'markers',
+    lat: cells.map(x => x[1]), lon: cells.map(x => x[2]),
+    marker: {
+      size: cells.length > 1500 ? 8 : 10, opacity: 0.85,
+      color: cells.map(x => x[colIdx]), colorscale: lMeta.scale, reversescale: !!lMeta.rev,
+      colorbar: { title: lMeta.name, thickness: 12, len: 0.78 }
+    },
+    text: cells.map(x => `<b>${x[0]}</b><br>LST: ${x[3]}°C | GEEI: ${x[4]}<br>จำลอง ΔLST: ${x[5]}°C | Priority: <b>${x[6]}</b><br>ประชากร 500 ม.: ${fmtInt(x[7])}`),
+    hoverinfo: 'text',
+  }], {
+    map: { style: 'carto-positron', center: { lat: cells.reduce((a,b)=>a+b[1],0)/cells.length, lon: cells.reduce((a,b)=>a+b[2],0)/cells.length }, zoom: cells.length > 1500 ? 10.4 : 11.0 },
+    margin: { l: 0, r: 0, t: 4, b: 0 }, height: 500, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT }
+  }, { responsive: true });
+
+  const top20 = [...cells].sort((a,b) => b[6] - a[6]).slice(0, 20);
+  renderTable('v2TopTable', [
+    { label: 'รหัสช่อง' }, { label: 'Lat', num: true }, { label: 'Lon', num: true },
+    { label: 'LST (°C)', num: true }, { label: 'GEEI', num: true },
+    { label: 'จำลอง ΔLST (°C)', num: true }, { label: 'ประชากร 500 ม.', num: true }, { label: 'Priority', num: true }
+  ], top20.map(x => [x[0], fmt(x[1], 4), fmt(x[2], 4), fmt(x[3], 1), fmt(x[4], 1), fmt(x[5], 2), fmtInt(x[7]), `<b>${fmt(x[6], 1)}</b>`]));
+}
+
+/* ---------- VIEW 03: MODULE E ---------- */
+function drawV3() {
+  const me = STATE.modE;
+  const eb = me.summary.eastern_bangkok_500m, op = eb.optimal_portfolio, g = eb.gains_pct;
+  setKpis('v3Kpis', [
+    { label: 'จุดปลูกได้จริง 100% (กทม. ตะวันออก)', val: `${op.n_actually_plantable} จุด`, sub: `${fmt(eb.total_plantable_area_ha * 6.25, 0)} ไร่ • ~${fmtInt(eb.total_est_trees)} ต้น` },
+    { label: 'รัศมีความเย็นแผ่วงกว้าง (≥0.1°C)', val: `${fmt(op.total_cooled_cells * 0.25, 1)} ตร.กม.`, sub: `ประชากรรับอานิสงส์ ${fmtInt(op.total_cooled_residents)} คน` },
+    { label: 'กักเก็บคาร์บอน (IPCC/อบก.)', val: `${fmt(op.total_carbon_tco2_yr, 1)} tCO₂e/ปี`, sub: `สะสม 20 ปี ~${fmtInt(op.total_carbon_20yr_tco2)} tCO₂e` },
+    { label: 'เหนือกว่าวิธีเลือกจุดร้อนสุด', val: `+${g.cooling_vs_highest_lst_pct.toFixed(1)}%`, sub: `+${g.cooling_vs_naive_topk_pct.toFixed(1)}% เทียบ Naive Top-K` },
+  ]);
+
+  const pl = me.bkk_plume, st = me.bkk_optimal_sites;
+  Plotly.newPlot('v3Map', [
+    {
+      type: 'scattermap', mode: 'markers', name: 'รัศมีความเย็น (°C)',
+      lat: pl.map(p => p[0]), lon: pl.map(p => p[1]),
+      marker: { size: 9, color: pl.map(p => p[2]), colorscale: 'GnBu', opacity: 0.72, colorbar: { title: 'ΔT (°C)', thickness: 11, len: 0.75 } },
+      text: pl.map(p => `รัศมีความเย็น: -${p[2]} °C`), hoverinfo: 'text',
+    },
+    {
+      type: 'scattermap', mode: 'markers+text', name: '25 พิกัดแนะนำให้ปลูก',
+      lat: st.map(s => s.lat), lon: st.map(s => s.lon),
+      marker: { size: 12, color: PINE },
+      text: st.map(s => `#${s.rank}`), textposition: 'top center', textfont: { size: 9, color: INK },
+      hovertext: st.map(s => `<b>อันดับ #${s.rank} — ${s.cell_id}</b><br>${s.typology_th}<br>ปลูกได้: ${s.plantable_rai} ไร่ (~${fmtInt(s.trees)} ต้น)<br>คาร์บอน: ${s.carbon_yr} tCO₂e/ปี | ประชากรรัศมี: ${fmtInt(s.pop)}`),
+      hoverinfo: 'text',
+    }
+  ], {
+    map: { style: 'carto-positron', center: { lat: 13.73, lon: 100.70 }, zoom: 10.3 },
+    margin: { l: 0, r: 0, t: 4, b: 0 }, height: 470, showlegend: true,
+    legend: { orientation: 'h', y: 1.02 }, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT }
+  }, { responsive: true });
+
+  const bench = [...eb.benchmark_comparison].sort((a,b) => a.network_cooling_impact_uhi_weighted - b.network_cooling_impact_uhi_weighted);
+  const shortN = s => s.includes('Module E') ? 'Module E (Submodular)' : s.includes('Naive') ? 'Naive Top-K' : s.includes('Highest-LST') ? 'Highest-LST' : s.includes('Lowest-NDVI') ? 'Lowest-NDVI' : 'Random';
+  Plotly.newPlot('v3BenchChart', [{
+    type: 'bar', orientation: 'h',
+    y: bench.map(r => shortN(r.Strategy)),
+    x: bench.map(r => r.network_cooling_impact_uhi_weighted / 1e6),
+    text: bench.map(r => `${(r.network_cooling_impact_uhi_weighted/1e6).toFixed(2)}M (${r.plantable_compliance_pct}% ปลูกได้)`),
+    textposition: 'outside',
+    marker: { color: bench.map(r => r.Strategy.includes('Module E') ? PINE : '#9CA3AF') },
+  }], {
+    margin: { l: 130, r: 95, t: 10, b: 34 }, height: 230,
+    xaxis: { title: 'Wide-Area Cooling Impact (Millions)', range: [0, 12.8], gridcolor: '#ECEAE3' },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, size: 11 }
+  }, { responsive: true, displayModeBar: false });
+
+  const pf = me.pareto_bkk_500m;
+  Plotly.newPlot('v3ParetoChart', [{
+    type: 'scatter', mode: 'lines+markers+text',
+    x: pf.map(p => p.total_carbon_tco2_yr),
+    y: pf.map(p => p.network_cooling_impact_uhi_weighted / 1e6),
+    text: pf.map(p => `λ=${p.lambda_carbon.toFixed(2)}`), textposition: 'top right',
+    line: { color: PINE, width: 2.2 },
+    marker: { size: pf.map(p => p.lambda_carbon === 0.35 ? 11 : 7), color: pf.map(p => p.lambda_carbon === 0.35 ? HEAT : PINE) },
+  }], {
+    margin: { l: 55, r: 24, t: 14, b: 38 }, height: 230,
+    xaxis: { title: 'Carbon Sequestration (tCO₂e / yr)', gridcolor: '#ECEAE3' },
+    yaxis: { title: 'Cooling Impact (M)', gridcolor: '#ECEAE3' },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, size: 11 }
+  }, { responsive: true, displayModeBar: false });
+
+  renderTable('v3SitesTable', [
+    { label: 'อันดับ', num: true }, { label: 'รหัสช่อง' }, { label: 'Lat', num: true }, { label: 'Lon', num: true },
+    { label: 'รูปแบบการปลูกที่แนะนำ' }, { label: 'ปลูกได้ (ไร่)', num: true }, { label: 'ต้นไม้ (~ต้น)', num: true },
+    { label: 'ลดร้อน (°C)', num: true }, { label: 'รัศมี L (ม.)', num: true }, { label: 'ประชากรรัศมี', num: true }, { label: 'คาร์บอน (tCO₂e/ปี)', num: true }
+  ], st.map(s => [
+    `<b>#${s.rank}</b>`, s.cell_id, fmt(s.lat, 4), fmt(s.lon, 4), s.typology_th,
+    fmt(s.plantable_rai, 1), fmtInt(s.trees), `-${fmt(s.local_cool_c, 2)}`, fmtInt(s.decay_m), fmtInt(s.pop), `<b>${fmt(s.carbon_yr, 1)}</b>`
+  ]));
+}
+
+/* ---------- VIEW 04: MODULE F FOREST ---------- */
+function drawV4() {
+  const mf = STATE.modF, s = mf.summary;
+  setKpis('v4Kpis', [
+    { label: 'พื้นที่ป่าที่ติดตาม (≥25% Tree)', val: `${fmtInt(s.monitored_forest_cells)} ช่อง`, sub: `~${fmtInt(s.monitored_forest_area_km2)} ตร.กม. ทั่วไทย` },
+    { label: 'จุดแจ้งเตือน Critical / High', val: `${fmtInt(s.critical_alert_cells)} / ${fmtInt(s.high_watch_cells)}`, sub: 'Critical ≥70 • High Watch 50–69' },
+    { label: 'ป่ารบกวน/เสี่ยงถูกถาง (Crit+High)', val: `${fmtInt(s.est_total_disturbed_rai_critical_high)} ไร่`, sub: `คาร์บอนเสี่ยง ~${(s.est_carbon_at_risk_tco2_critical_high/1e6).toFixed(2)} ล้าน tCO₂e` },
+    { label: 'ป่าพบร่องรอยเผาไหม้/ไฟป่า', val: `${fmtInt(s.burned_forest_cells_23_25)} ช่องเผา`, sub: `Active Fire ${fmtInt(s.active_fire_forest_cells_24_25)} ช่อง` },
+  ]);
+
+  const regSel = document.getElementById('v4Region');
+  if (regSel.options.length === 1) {
+    STATE.nat.regions.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; regSel.appendChild(o); });
+  }
+  updateV4Map();
+
+  renderTable('v4ProvTable', [
+    { label: 'จังหวัด' }, { label: 'ภูมิภาค' }, { label: 'Critical', num: true },
+    { label: 'High', num: true }, { label: 'ช่องเผา', num: true }, { label: 'รบกวน (~ไร่)', num: true }
+  ], s.top_15_provinces.map(p => [
+    `<b>${p.province_th}</b>`, p.region_th,
+    `<span class="badge-crit">${p.critical_cells}</span>`, fmtInt(p.high_watch_cells),
+    fmtInt(p.burned_forest_cells), fmtInt(p.est_disturbed_rai)
+  ]));
+
+  renderTable('v4HotTable', [
+    { label: 'รหัสช่อง' }, { label: 'จังหวัด' }, { label: 'กลุ่มป่า' },
+    { label: 'Risk', num: true }, { label: 'ΔNDVI ฝน', num: true }, { label: 'ΔLST (°C)', num: true },
+    { label: 'เดือนเผา', num: true }, { label: 'สัญญาณตรวจพบ' }
+  ], mf.top_40_alerts.map(a => [
+    a.cell_id, `<b>${a.province_th}</b>`, a.complex,
+    `<span class="badge-crit">${fmt(a.risk, 1)}</span>`, fmt(a.dndvi_wet, 3), (a.dlst>=0?'+':'')+fmt(a.dlst, 2),
+    a.burn, a.driver
+  ]));
+}
+
+function updateV4Map() {
+  const mf = STATE.modF;
+  const regVal = document.getElementById('v4Region').value;
+  const minR = Number(document.getElementById('v4Tier').value);
+  const pts = mf.points.filter(p => (regVal === 'ALL' || p[2] === regVal) && p[6] >= minR);
+
+  Plotly.newPlot('v4Map', [{
+    type: 'scattermap', mode: 'markers',
+    lat: pts.map(p => p[4]), lon: pts.map(p => p[5]),
+    marker: {
+      size: minR >= 70 ? 10 : (minR >= 50 ? 7 : 5), opacity: 0.85,
+      color: pts.map(p => p[6]), colorscale: 'YlOrRd', cmin: 0, cmax: 85,
+      colorbar: { title: 'Risk', thickness: 12, len: 0.78 }
+    },
+    text: pts.map(p => `<b>${p[0]} — จ.${p[1]}</b><br>${p[3]}<br>Risk: <b>${p[6]}</b> | ΔNDVI ฝน: ${p[7]} | ΔLST: ${p[8]}°C<br>เผา ${p[9]} เดือน, ไฟ ${p[10]} จุด | ${p[12]}`),
+    hoverinfo: 'text',
+  }], {
+    map: { style: 'carto-positron', center: { lat: pts.length ? pts.reduce((a,b)=>a+b[4],0)/pts.length : 15.2, lon: pts.length ? pts.reduce((a,b)=>a+b[5],0)/pts.length : 100.6 }, zoom: regVal === 'ALL' ? 5.0 : 6.2 },
+    margin: { l: 0, r: 0, t: 4, b: 0 }, height: 500, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT }
+  }, { responsive: true });
+}
+
+/* ---------- VIEW 05: 18 EXPERIMENTS & FIGURES ---------- */
+function drawV5() {
+  const e = STATE.exp, natCv = STATE.nat.summary.spatial_cv_thermal_metrics;
+  setKpis('v5Kpis', [
+    { label: 'ทั่วไทย Spatial CV (21,201 ช่อง)', val: `MAE ${natCv.mae_c.toFixed(2)} °C`, sub: `R² = ${natCv.r2.toFixed(3)} (บล็อก 55 กม.)` },
+    { label: '141 จุดศึกษา Spatial Macro-F1', val: e.exp01.macro_f1.toFixed(3), sub: `Balanced Acc ${e.exp01.balanced_accuracy.toFixed(3)} • ECE ${e.exp01.ece.toFixed(3)}` },
+    { label: '141 จุด Thermal Spatial CV', val: `MAE ${e.exp16_thermal.mae_c.toFixed(2)} °C`, sub: `R² ${e.exp16_thermal.r2.toFixed(2)} • Moran's I ${e.exp16_thermal.spatial_residual_morans_i.toFixed(2)}` },
+    { label: 'Selective Accuracy (Low Unc.)', val: `${(e.exp15_uncertainty.accuracy_low_uncertainty_half*100).toFixed(1)}%`, sub: `vs High Unc. ${(e.exp15_uncertainty.accuracy_high_uncertainty_half*100).toFixed(1)}%` },
+  ]);
+
+  document.getElementById('v5NegList').innerHTML = e.negative_findings.map(n => `<li>${n}</li>`).join('');
+
+  const mRows = Object.entries(e.exp03_07_models)
+    .sort((a,b) => b[1].macro_f1 - a[1].macro_f1)
+    .map(([k, v]) => [k, fmt(v.macro_f1, 3), fmt(v.balanced_accuracy, 3), fmt(v.pr_auc_macro, 3), fmt(v.ece, 3)]);
+  renderTable('v5ModelTable', [
+    { label: 'Model' }, { label: 'Macro-F1', num: true }, { label: 'Bal Acc', num: true }, { label: 'PR-AUC', num: true }, { label: 'ECE', num: true }
+  ], mRows);
+
+  renderTable('v5ProvTable', [
+    { label: 'แหล่งข้อมูลดาวเทียม' }, { label: 'ความละเอียด' }, { label: 'ช่วงเวลา' }, { label: 'สัญญาอนุญาต' }
+  ], e.provenance_datasets.map(d => [d.source, d.res, d.span, d.license]));
+
+  const figs = [
+    ['fig01_thailand_national_lst_priority.png', 'Figure 1: All-Thailand Observed MODIS Dry LST & Investment Priority (77 Provinces, 21,201 Cells)'],
+    ['fig02_multiscale_500m_three_cities.png', 'Figure 2: Cross-Region 500×500 m Multi-Satellite Predictions (Bangkok, Chiang Mai, Khon Kaen)'],
+    ['fig03_green_vs_cool_geei_validation.png', 'Figure 3: Apparent Green vs Cool (141 Sites) & Nationwide Non-Circular Veg-GEEI Validity (ρ = -0.786)'],
+    ['fig04_prioritization_baselines_benchmark.png', 'Figure 4: Investment Prioritization vs 5 Conventional Baselines (All-Thailand + Eastern Bangkok)'],
+    ['fig05_spatial_cv_and_sar_resilience.png', 'Figure 5: Multi-Scale Spatial Generalization (5 km vs 500 m) & Cloud/SAR Resilience (Exp 10)'],
+    ['fig06_module_e_submodular_optimizer.png', 'Figure 6: Module E Cooling Spillover Plume, 5-Strategy Network Benchmark & Cooling–Carbon Pareto Frontier'],
+    ['fig07_thailand_forest_encroachment.png', 'Figure 7: Module F All-Thailand Forest Encroachment Early-Warning (2020–2025) & Top-12 Provinces'],
+  ];
+  document.getElementById('v5FigGrid').innerHTML = figs.map(([fn, cap]) => `
+    <div class="fig-card">
+      <a href="figures/${fn}" target="_blank" rel="noopener"><img src="figures/${fn}" alt="${cap}" loading="lazy" /></a>
+      <div class="fig-cap">${cap}</div>
+    </div>`).join('');
+}
+
+/* ---------- NAVIGATION & BOOTSTRAP ---------- */
+function showView(vid) {
+  document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === vid));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === vid));
+  if (!STATE.rendered[vid]) {
+    STATE.rendered[vid] = true;
+    if (vid === 'v1') drawV1();
+    if (vid === 'v2') drawV2();
+    if (vid === 'v3') drawV3();
+    if (vid === 'v4') drawV4();
+    if (vid === 'v5') drawV5();
+  } else {
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+  }
+}
+
+async function init() {
+  try {
+    const [nat, c500, modE, modF, exp] = await Promise.all([
+      fetch('data/national.json').then(r => r.json()),
+      fetch('data/cities_500m.json').then(r => r.json()),
+      fetch('data/planting_module_e.json').then(r => r.json()),
+      fetch('data/forest_module_f.json').then(r => r.json()),
+      fetch('data/experiments.json').then(r => r.json()),
+    ]);
+    Object.assign(STATE, { nat, c500, modE, modF, exp });
+    document.getElementById('loadingMsg').style.display = 'none';
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+    document.getElementById('v1Layer').addEventListener('change', updateV1MapAndTable);
+    document.getElementById('v1Region').addEventListener('change', updateV1MapAndTable);
+    document.getElementById('v1Search').addEventListener('input', updateV1MapAndTable);
+    document.getElementById('v2City').addEventListener('change', drawV2);
+    document.getElementById('v2Layer').addEventListener('change', drawV2);
+    document.getElementById('v4Region').addEventListener('change', updateV4Map);
+    document.getElementById('v4Tier').addEventListener('change', updateV4Map);
+
+    showView('v1');
+  } catch (err) {
+    document.getElementById('loadingMsg').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

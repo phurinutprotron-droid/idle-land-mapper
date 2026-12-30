@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-29T16:21:31.132017+00:00",
+  "province_th": "สมุทรปราการ",
+  "province_en": "Samut Prakan",
+  "region_th": "กรุงเทพฯ และปริมณฑล",
+  "utm_crs": "EPSG:32647",
+  "bbox_wgs84": [
+    100.5398,
+    13.5391,
+    100.6598,
+    13.6591
+  ],
+  "n_cells": 535,
+  "area_km2": 133.75,
+  "s2_scenes_used": 5,
+  "landsat_scenes_used": 5,
+  "spatial_cv_mae_c": 2.081,
+  "spatial_cv_r2": 0.3808,
+  "veg_geei_spearman_rho": -0.5111,
+  "mean_lst_c": 39.07,
+  "mean_sim_cooling_c": -0.69,
+  "candidate_cells": 466
+}

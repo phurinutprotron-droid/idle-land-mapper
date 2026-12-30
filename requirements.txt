@@ -1,0 +1,16 @@
+# Idle Land Mapper 6.0 — Verified Python Dependencies (Python 3.10+)
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.13.0
+scikit-learn>=1.5.0
+matplotlib>=3.9.0
+plotly>=5.22.0
+folium>=0.17.0
+streamlit>=1.38.0
+streamlit-folium>=0.22.0
+pystac-client>=0.9.1
+rasterio>=1.4.4
+planetary-computer>=1.0.0
+xgboost>=2.1.0
+lightgbm>=4.5.0
+earthengine-api>=1.0.0

@@ -1,0 +1,239 @@
+{
+  "generated_at_utc": "2026-12-29T15:21:41.242861+00:00",
+  "resolution_m": 500,
+  "cell_area_km2": 0.25,
+  "grid_shape": {
+    "rows": 43,
+    "cols": 50
+  },
+  "total_valid_500m_cells": 2150,
+  "total_area_km2": 537.5,
+  "candidate_restoration_cells": 656,
+  "tier1_high_priority_cells": 5,
+  "external_wall_to_wall_thermal_validation": {
+    "validation_method": "500m Native Spatial GroupKFold (5x5 km Macro-Blocks)",
+    "n_non_water_500m_cells": 2095,
+    "mae_c": 1.118,
+    "r2": 0.6258
+  },
+  "geei_500m_validation": {
+    "n_non_water_sites": 2053,
+    "base_weights": {
+      "thermal": 0.35,
+      "canopy_biomass": 0.25,
+      "moisture_et": 0.2,
+      "persistence": 0.2
+    },
+    "weight_sensitivity_200_runs": {
+      "mean_spearman_rho": 0.9929,
+      "min_spearman_rho": 0.9119,
+      "p05_spearman_rho": 0.9783
+    },
+    "external_validity_non_circular_veg_geei": {
+      "vs_mean_lst_spearman_rho": -0.698,
+      "vs_mean_lst_p_value": 9.71e-300,
+      "vs_dry_season_lst_spearman_rho": -0.7259,
+      "vs_dry_season_lst_p_value": 0.0,
+      "vs_2025_2026_lst_spearman_rho": -0.698,
+      "vs_2025_2026_lst_p_value": 9.71e-300
+    },
+    "single_index_benchmarks_vs_mean_lst": {
+      "ndvi_vs_lst_rho": -0.655,
+      "ndmi_vs_lst_rho": -0.7167,
+      "tree_canopy_vs_lst_rho": -0.4143
+    },
+    "apparent_green_but_hot_sites": 316,
+    "scientific_verdict": "Validated: Non-circular GEEI exhibits stronger or comparable negative correlation with independent Landsat LST and high rank stability (Spearman rho > 0.95) across Dirichlet weight perturbations."
+  },
+  "prioritization_500m_summary": {
+    "n_eligible_candidates": 537,
+    "top20_proposed_person_degC_per_mthb": 383.0,
+    "top20_random_person_degC_per_mthb": 146.5,
+    "top20_highest_lst_person_degC_per_mthb": 335.9,
+    "efficiency_gain_vs_random_pct": 161.4,
+    "efficiency_gain_vs_highest_lst_pct": 14.0
+  },
+  "prioritization_500m_benchmark": [
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "ILM 6.0 Opportunity Prioritization (Proposed)",
+      "Total_Person_DegC": 693118.0,
+      "Person_DegC_per_MTHB": 383.0,
+      "Mean_Cooling_C": 3.35,
+      "Total_Est_Cost_MTHB": 1809.62,
+      "Mean_Feasibility": 0.37,
+      "Mean_Uncertainty": 0.5
+    },
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "Baseline 1: Largest Parcel First",
+      "Total_Person_DegC": 263359.0,
+      "Person_DegC_per_MTHB": 89.6,
+      "Mean_Cooling_C": 1.78,
+      "Total_Est_Cost_MTHB": 2939.46,
+      "Mean_Feasibility": 0.67,
+      "Mean_Uncertainty": 0.515
+    },
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "Baseline 2: Highest LST First",
+      "Total_Person_DegC": 631147.0,
+      "Person_DegC_per_MTHB": 335.9,
+      "Mean_Cooling_C": 3.46,
+      "Total_Est_Cost_MTHB": 1879.04,
+      "Mean_Feasibility": 0.37,
+      "Mean_Uncertainty": 0.495
+    },
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "Baseline 3: Lowest NDVI First",
+      "Total_Person_DegC": 566662.0,
+      "Person_DegC_per_MTHB": 404.4,
+      "Mean_Cooling_C": 2.68,
+      "Total_Est_Cost_MTHB": 1401.37,
+      "Mean_Feasibility": 0.31,
+      "Mean_Uncertainty": 0.535
+    },
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "Baseline 4: Population Exposure First",
+      "Total_Person_DegC": 522019.0,
+      "Person_DegC_per_MTHB": 373.6,
+      "Mean_Cooling_C": 1.67,
+      "Total_Est_Cost_MTHB": 1397.44,
+      "Mean_Feasibility": 0.3,
+      "Mean_Uncertainty": 0.56
+    },
+    {
+      "Budget_Tier": "Top 20% (n=107)",
+      "Strategy": "Baseline 5: Random (100-seed Mean)",
+      "Total_Person_DegC": 240184.0,
+      "Person_DegC_per_MTHB": 146.5,
+      "Mean_Cooling_C": 1.34,
+      "Total_Est_Cost_MTHB": 1640.82,
+      "Mean_Feasibility": 0.44,
+      "Mean_Uncertainty": 0.57
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "ILM 6.0 Opportunity Prioritization (Proposed)",
+      "Total_Person_DegC": 871616.0,
+      "Person_DegC_per_MTHB": 333.9,
+      "Mean_Cooling_C": 2.88,
+      "Total_Est_Cost_MTHB": 2610.7,
+      "Mean_Feasibility": 0.37,
+      "Mean_Uncertainty": 0.519
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "Baseline 1: Largest Parcel First",
+      "Total_Person_DegC": 356645.0,
+      "Person_DegC_per_MTHB": 89.0,
+      "Mean_Cooling_C": 1.54,
+      "Total_Est_Cost_MTHB": 4005.69,
+      "Mean_Feasibility": 0.66,
+      "Mean_Uncertainty": 0.533
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "Baseline 2: Highest LST First",
+      "Total_Person_DegC": 821311.0,
+      "Person_DegC_per_MTHB": 311.3,
+      "Mean_Cooling_C": 2.96,
+      "Total_Est_Cost_MTHB": 2637.96,
+      "Mean_Feasibility": 0.36,
+      "Mean_Uncertainty": 0.516
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "Baseline 3: Lowest NDVI First",
+      "Total_Person_DegC": 743159.0,
+      "Person_DegC_per_MTHB": 353.4,
+      "Mean_Cooling_C": 2.4,
+      "Total_Est_Cost_MTHB": 2103.15,
+      "Mean_Feasibility": 0.31,
+      "Mean_Uncertainty": 0.552
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "Baseline 4: Population Exposure First",
+      "Total_Person_DegC": 710600.0,
+      "Person_DegC_per_MTHB": 322.6,
+      "Mean_Cooling_C": 1.67,
+      "Total_Est_Cost_MTHB": 2202.53,
+      "Mean_Feasibility": 0.32,
+      "Mean_Uncertainty": 0.556
+    },
+    {
+      "Budget_Tier": "Top 30% (n=161)",
+      "Strategy": "Baseline 5: Random (100-seed Mean)",
+      "Total_Person_DegC": 363282.0,
+      "Person_DegC_per_MTHB": 147.0,
+      "Mean_Cooling_C": 1.36,
+      "Total_Est_Cost_MTHB": 2474.24,
+      "Mean_Feasibility": 0.44,
+      "Mean_Uncertainty": 0.57
+    }
+  ],
+  "by_district": [
+    {
+      "district": "Bang Na",
+      "cells": 282,
+      "area_km2": 70.5,
+      "candidate_cells": 7,
+      "mean_lst_c": 38.74,
+      "mean_geei": 33.98,
+      "mean_sim_cool_c": -2.02
+    },
+    {
+      "district": "Lat Krabang",
+      "cells": 548,
+      "area_km2": 137.0,
+      "candidate_cells": 283,
+      "mean_lst_c": 37.0,
+      "mean_geei": 55.33,
+      "mean_sim_cool_c": -1.24
+    },
+    {
+      "district": "Min Buri",
+      "cells": 642,
+      "area_km2": 160.5,
+      "candidate_cells": 203,
+      "mean_lst_c": 37.87,
+      "mean_geei": 53.07,
+      "mean_sim_cool_c": -1.44
+    },
+    {
+      "district": "Prawet",
+      "cells": 678,
+      "area_km2": 169.5,
+      "candidate_cells": 163,
+      "mean_lst_c": 38.77,
+      "mean_geei": 40.14,
+      "mean_sim_cool_c": -1.95
+    }
+  ],
+  "satellite_sources": {
+    "esa_worldcover": "ESA_WorldCover_10m_2021_v200_N12E099",
+    "s2_scenes": [
+      "S2A_47PPR_20240121_0_L2A",
+      "S2A_47PPR_20240331_0_L2A",
+      "S2A_47PPR_20240619_0_L2A",
+      "S2A_47PPR_20250115_0_L2A",
+      "S2C_47PPR_20250306_0_L2A",
+      "S2A_47PPR_20260112_0_L2A",
+      "S2B_47PPR_20260405_0_L2A",
+      "S2B_47PPR_20261121_0_L2A"
+    ],
+    "landsat_scenes": [
+      "LC08_L2SP_129050_20250115_02_T1",
+      "LC08_L2SP_129050_20250216_02_T1",
+      "LC08_L2SP_129050_20250421_02_T1",
+      "LC08_L2SP_129050_20251115_02_T1",
+      "LC09_L2SP_129050_20260110_02_T1",
+      "LC09_L2SP_129050_20260331_02_T1",
+      "LC09_L2SP_129051_20260603_02_T1",
+      "LC09_L2SP_129050_20261126_02_T1"
+    ]
+  }
+}

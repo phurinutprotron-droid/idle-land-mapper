@@ -40,7 +40,7 @@ def fetch_live_sentinel2_point(
     )
     items = list(search.items())
     if not items:
-        return pd.DataFrame(columns=["date", "ndvi", "savi", "ndbi", "ndwi", "mndwi", "scl_mode", "cloud_cover"])
+        return pd.DataFrame(columns=["date", "ndvi", "evi", "savi", "ndbi", "ndmi", "ndwi", "mndwi", "scl_mode", "cloud_cover"])
 
     items.sort(key=lambda it: it.datetime)
     if len(items) > max_scenes:
@@ -59,6 +59,7 @@ def fetch_live_sentinel2_point(
                     return None
                 scl_mode = int(scl_val)
 
+            blue_raw = _sample_cog_patch(item.assets["blue"].href, lon, lat, half_px=1) if "blue" in item.assets else None
             green_raw = _sample_cog_patch(item.assets["green"].href, lon, lat, half_px=1) if "green" in item.assets else None
             red_raw = _sample_cog_patch(item.assets["red"].href, lon, lat, half_px=1)
             nir_raw = _sample_cog_patch(item.assets["nir"].href, lon, lat, half_px=1)
@@ -66,16 +67,19 @@ def fetch_live_sentinel2_point(
             if red_raw is None or nir_raw is None or swir_raw is None:
                 return None
 
-            # Scale Sentinel-2 L2A DN to reflectance without negative-offset clamping distortion
-            # (Subtracting -0.1 offset on dark/concrete pixels clamps Red->0 and inflates NDVI->0.99)
-            g = max(0.0001, green_raw / 10000.0) if green_raw is not None else max(0.0001, red_raw / 10000.0)
-            r = max(0.0001, red_raw / 10000.0)
-            n = max(0.0001, nir_raw / 10000.0)
-            s = max(0.0001, swir_raw / 10000.0)
+            # Element84 Earth Search Sentinel-2 L2A C1 BOA reflectance scaled by 10000; floor 0.005 avoids dark-pixel division distortion
+            b = max(0.005, blue_raw / 10000.0) if blue_raw is not None else max(0.005, red_raw / 10000.0)
+            g = max(0.005, green_raw / 10000.0) if green_raw is not None else max(0.005, red_raw / 10000.0)
+            r = max(0.005, red_raw / 10000.0)
+            n = max(0.005, nir_raw / 10000.0)
+            s = max(0.005, swir_raw / 10000.0)
 
             ndvi = (n - r) / (n + r)
+            evi_denom = n + 6.0 * r - 7.5 * b + 1.0
+            evi = (2.5 * (n - r) / evi_denom) if abs(evi_denom) > 0.05 else ndvi
             savi = ((n - r) / (n + r + 0.5)) * 1.5
             ndbi = (s - n) / (s + n)
+            ndmi = (n - s) / (n + s)
             # McFeeters NDWI (open water) & Xu MNDWI (turbid/coastal/aquaculture water vs flooded agri)
             ndwi = (g - n) / (g + n)
             mndwi = (g - s) / (g + s)
@@ -83,8 +87,10 @@ def fetch_live_sentinel2_point(
             return {
                 "date": dt,
                 "ndvi": round(float(np.clip(ndvi, -1.0, 1.0)), 4),
+                "evi": round(float(np.clip(evi, -1.0, 1.5)), 4),
                 "savi": round(float(np.clip(savi, -1.0, 1.0)), 4),
                 "ndbi": round(float(np.clip(ndbi, -1.0, 1.0)), 4),
+                "ndmi": round(float(np.clip(ndmi, -1.0, 1.0)), 4),
                 "ndwi": round(float(np.clip(ndwi, -1.0, 1.0)), 4),
                 "mndwi": round(float(np.clip(mndwi, -1.0, 1.0)), 4),
                 "scl_mode": scl_mode,

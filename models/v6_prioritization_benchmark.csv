@@ -1,0 +1,13 @@
+﻿Budget_Tier,Strategy,Total_Person_DegC,Person_DegC_per_MTHB,Mean_Cooling_C,Total_Est_Cost_MTHB,Mean_Feasibility,Mean_Uncertainty
+Top 20% (n=14),ILM 6.0 Opportunity Prioritization (Proposed),108998.0,1244.7,2.67,87.57,0.55,0.296
+Top 20% (n=14),Baseline 1: Largest Parcel First,33879.0,213.7,1.21,158.52,0.58,0.326
+Top 20% (n=14),Baseline 2: Highest LST First,100226.0,1122.5,2.62,89.29,0.57,0.287
+Top 20% (n=14),Baseline 3: Lowest NDVI First,64992.0,789.3,1.79,82.34,0.55,0.288
+Top 20% (n=14),Baseline 4: Population Exposure First,73430.0,904.2,1.03,81.21,0.47,0.311
+Top 20% (n=14),Baseline 5: Random (100-seed Mean),31426.0,376.4,1.04,85.35,0.56,0.317
+Top 30% (n=22),ILM 6.0 Opportunity Prioritization (Proposed),124402.0,992.3,2.23,125.37,0.54,0.299
+Top 30% (n=22),Baseline 1: Largest Parcel First,47736.0,220.5,1.09,216.48,0.57,0.32
+Top 30% (n=22),Baseline 2: Highest LST First,119172.0,807.8,2.09,147.52,0.57,0.295
+Top 30% (n=22),Baseline 3: Lowest NDVI First,76964.0,657.1,1.6,117.14,0.56,0.309
+Top 30% (n=22),Baseline 4: Population Exposure First,88102.0,729.3,0.84,120.8,0.5,0.309
+Top 30% (n=22),Baseline 5: Random (100-seed Mean),44609.0,335.1,0.99,134.29,0.56,0.317

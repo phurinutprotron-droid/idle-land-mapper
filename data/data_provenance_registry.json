@@ -1,0 +1,203 @@
+{
+  "project": "Idle Land Mapper 6.0 — Environmental Opportunity Mapping & Scientific Validation",
+  "study_area": "Eastern Bangkok Urban Fringe (Bang Na, Prawet, Min Buri, Lat Krabang)",
+  "harvested_at_utc": "2026-12-29T15:12:40.349571+00:00",
+  "total_valid_sites": 141,
+  "total_timeseries_observations": 2729,
+  "datasets": [
+    {
+      "source": "ESA WorldCover 10m v200 (Microsoft Planetary Computer)",
+      "item_id": "ESA_WorldCover_10m_2021_v200_N12E099",
+      "collection": "esa-worldcover",
+      "spatial_resolution_m": 10,
+      "temporal_coverage": "2021",
+      "license": "CC-BY-4.0",
+      "stac_endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1"
+    },
+    {
+      "source": "Sentinel-2 L2A Collection 1 (Element84 Earth Search STAC)",
+      "stac_endpoint": "https://earth-search.aws.element84.com/v1",
+      "spatial_resolution_m": "10m (B2/B3/B4/B8) & 20m (B11/SCL)",
+      "temporal_coverage": "2023-01-01 to 2026-12-01",
+      "license": "Copernicus Open Access (Free & Open)",
+      "scenes_used": 12,
+      "items": [
+        {
+          "item_id": "S2B_47PPR_20230101_1_L2A",
+          "date": "2023-01-01",
+          "cloud_cover_pct": 2.27,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2A_47PPR_20230307_0_L2A",
+          "date": "2023-03-07",
+          "cloud_cover_pct": 1.91,
+          "platform": "sentinel-2a"
+        },
+        {
+          "item_id": "S2B_47PPR_20230819_0_L2A",
+          "date": "2023-08-19",
+          "cloud_cover_pct": 4.15,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2A_47PPR_20231122_0_L2A",
+          "date": "2023-11-22",
+          "cloud_cover_pct": 5.58,
+          "platform": "sentinel-2a"
+        },
+        {
+          "item_id": "S2B_47PPR_20240215_0_L2A",
+          "date": "2024-02-15",
+          "cloud_cover_pct": 2.2,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2B_47PPR_20240505_0_L2A",
+          "date": "2024-05-05",
+          "cloud_cover_pct": 4.91,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2B_47PPR_20241111_0_L2A",
+          "date": "2024-11-11",
+          "cloud_cover_pct": 0.06,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2B_47PPR_20250209_0_L2A",
+          "date": "2025-02-09",
+          "cloud_cover_pct": 2.6,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2A_47PPR_20251203_0_L2A",
+          "date": "2025-12-03",
+          "cloud_cover_pct": 0.0,
+          "platform": "sentinel-2a"
+        },
+        {
+          "item_id": "S2B_47PPR_20260204_0_L2A",
+          "date": "2026-02-04",
+          "cloud_cover_pct": 6.27,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2B_47PPR_20260624_0_L2A",
+          "date": "2026-06-24",
+          "cloud_cover_pct": 4.88,
+          "platform": "sentinel-2b"
+        },
+        {
+          "item_id": "S2B_47PPR_20261121_0_L2A",
+          "date": "2026-11-21",
+          "cloud_cover_pct": 2.68,
+          "platform": "sentinel-2b"
+        }
+      ]
+    },
+    {
+      "source": "Landsat 8 & 9 Collection 2 Level-2 Surface Temperature (USGS / Planetary Computer)",
+      "stac_endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "spatial_resolution_m": "30m resampled from 100m TIRS LWIR11",
+      "temporal_coverage": "2023-01-01 to 2026-12-01",
+      "license": "USGS Public Domain",
+      "formula": "LST_C = (DN * 0.00341802 + 149.0) - 273.15 with QA_PIXEL cloud/shadow bitmask",
+      "scenes_used": 10,
+      "items": [
+        {
+          "item_id": "LC09_L2SP_129050_20240512_02_T1",
+          "date": "2024-05-12",
+          "cloud_cover_pct": 8.25,
+          "platform": "landsat-9"
+        },
+        {
+          "item_id": "LC08_L2SP_129050_20240707_02_T1",
+          "date": "2024-07-07",
+          "cloud_cover_pct": 24.56,
+          "platform": "landsat-8"
+        },
+        {
+          "item_id": "LC08_L2SP_129051_20241112_02_T1",
+          "date": "2024-11-12",
+          "cloud_cover_pct": 0.94,
+          "platform": "landsat-8"
+        },
+        {
+          "item_id": "LC08_L2SP_129050_20250115_02_T1",
+          "date": "2025-01-15",
+          "cloud_cover_pct": 0.14,
+          "platform": "landsat-8"
+        },
+        {
+          "item_id": "LC09_L2SP_129051_20250328_02_T1",
+          "date": "2025-03-28",
+          "cloud_cover_pct": 4.0,
+          "platform": "landsat-9"
+        },
+        {
+          "item_id": "LC09_L2SP_129050_20251006_02_T1",
+          "date": "2025-10-06",
+          "cloud_cover_pct": 14.16,
+          "platform": "landsat-9"
+        },
+        {
+          "item_id": "LC08_L2SP_129051_20251201_02_T1",
+          "date": "2025-12-01",
+          "cloud_cover_pct": 0.09,
+          "platform": "landsat-8"
+        },
+        {
+          "item_id": "LC09_L2SP_129050_20260211_02_T1",
+          "date": "2026-02-11",
+          "cloud_cover_pct": 5.67,
+          "platform": "landsat-9"
+        },
+        {
+          "item_id": "LC09_L2SP_129050_20260416_02_T1",
+          "date": "2026-04-16",
+          "cloud_cover_pct": 1.16,
+          "platform": "landsat-9"
+        },
+        {
+          "item_id": "LC09_L2SP_129050_20261126_02_T1",
+          "date": "2026-11-26",
+          "cloud_cover_pct": 2.69,
+          "platform": "landsat-9"
+        }
+      ]
+    },
+    {
+      "source": "Sentinel-1 RTC SAR & Copernicus DEM GLO-30 (ESA / Planetary Computer)",
+      "stac_endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "spatial_resolution_m": "10m (SAR) / 30m (DEM)",
+      "license": "Copernicus Open Access",
+      "dem_item_id": "Copernicus_DSM_COG_10_N13_00_E100_00_DEM",
+      "sentinel1_item_ids": [
+        "S1D_IW_GRDH_1SDV_20260919T230840_20260919T230905_004653_008B05_rtc",
+        "S1D_IW_GRDH_1SDV_20261102T112805_20261102T112830_005288_00A0EF_rtc",
+        "S1D_IW_GRDH_1SDV_20261130T230839_20261130T230904_005703_00AF5C_rtc"
+      ]
+    },
+    {
+      "source": "Bangkok Metropolitan Administration (BMA) / DOPA District Population Density",
+      "note": "Official district-level registered population density modulated by observed ESA WorldCover 10m 500m built-up density for local heat-exposure proxy; parcel area is a representative urban-fringe scale proxy where legal cadastre polygons are restricted."
+    },
+    {
+      "source": "All-Thailand Nationwide Multi-Satellite Fusion (NASA MODIS 11A2 LST 1km + MODIS 13A1 VI 500m + ESA WorldCover 10m + Copernicus DEM GLO-90)",
+      "stac_endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "spatial_resolution_m": "500m/1km/90m/10m aggregated onto 21,201 wall-to-wall 5x5 km cells across all 77 Thai provinces (~530,025 km²)",
+      "temporal_coverage": "Wet Aug–Oct 2024 & Dry Feb–Apr 2025",
+      "license": "NASA LP DAAC / ESA Copernicus Open Access",
+      "scenes_used": "MODIS LST 100 dry + 120 wet; MODIS VI 63 dry + 70 wet; Copernicus DEM 122 tiles"
+    },
+    {
+      "source": "All-Thailand Forest Encroachment Early-Warning Baseline & Fire Fusion (NASA MODIS 13A1 2020–2021 + 11A2 2021 + 64A1 Burned Area 500m + 14A2 Active Fire 1km)",
+      "stac_endpoint": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "spatial_resolution_m": "500m/1km aggregated onto 21,201 national cells + On-Demand 20m Sentinel-2 L2A Before/After verifier",
+      "temporal_coverage": "Baseline 2020–2021 vs Recent 2023–2026",
+      "license": "NASA LP DAAC / ESA Copernicus Open Access",
+      "scenes_used": "MODIS 13A1 Base (70 wet + 65 dry); MODIS 11A2 Base (100 dry); MODIS 64A1 Burned Area (130); MODIS 14A2 Fire (180)"
+    }
+  ]
+}

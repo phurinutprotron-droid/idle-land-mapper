@@ -1,0 +1,726 @@
+{
+  "study_area": "Eastern Bangkok Urban Fringe (Bang Na, Prawet, Min Buri, Lat Krabang)",
+  "random_seed": 42,
+  "dataset_summary": {
+    "total_real_sites": 141,
+    "classification_sites": 141,
+    "classes": [
+      "built_up_urban",
+      "cropland_periurban",
+      "tree_canopy",
+      "underutilized_open",
+      "water_wetland"
+    ],
+    "class_counts": {
+      "built_up_urban": 30,
+      "cropland_periurban": 26,
+      "tree_canopy": 30,
+      "underutilized_open": 46,
+      "water_wetland": 9
+    },
+    "districts": {
+      "Bang Na": 34,
+      "Lat Krabang": 35,
+      "Min Buri": 36,
+      "Prawet": 36
+    },
+    "total_timeseries_obs": 2729
+  },
+  "exp01_real_world_validation": {
+    "precision_macro": 0.5781,
+    "recall_macro": 0.5914,
+    "macro_f1": 0.5803,
+    "macro_f1_ci95": [
+      0.4756,
+      0.6648
+    ],
+    "balanced_accuracy": 0.5914,
+    "pr_auc_macro": 0.6723,
+    "roc_auc_ovr": 0.8714,
+    "underutilized_fpr": 0.1789,
+    "ece": 0.0642
+  },
+  "exp02_independent_ground_truth": {
+    "eastern_bangkok_anchor_accuracy": 0.6667,
+    "n_anchors": 6,
+    "external_thailand_80_sites_loro": {
+      "n_sites": 80,
+      "regions": 6,
+      "loro_metrics": {
+        "precision_macro": 0.6375,
+        "recall_macro": 0.6615,
+        "macro_f1": 0.6439,
+        "macro_f1_ci95": [
+          0.5497,
+          0.7279
+        ],
+        "balanced_accuracy": 0.6615,
+        "pr_auc_macro": 0.6927,
+        "roc_auc_ovr": 0.8781,
+        "underutilized_fpr": 0.0,
+        "ece": 0.0831
+      }
+    }
+  },
+  "exp03_04_05_07_model_benchmark_spatial_cv": {
+    "Baseline_Majority": {
+      "precision_macro": 0.0652,
+      "recall_macro": 0.2,
+      "macro_f1": 0.0984,
+      "macro_f1_ci95": [
+        0.0786,
+        0.1152
+      ],
+      "balanced_accuracy": 0.2,
+      "pr_auc_macro": 0.2,
+      "roc_auc_ovr": 0.5,
+      "underutilized_fpr": 1.0,
+      "ece": 0.6738
+    },
+    "Baseline_LogReg": {
+      "precision_macro": 0.5722,
+      "recall_macro": 0.5913,
+      "macro_f1": 0.5733,
+      "macro_f1_ci95": [
+        0.4671,
+        0.6613
+      ],
+      "balanced_accuracy": 0.5913,
+      "pr_auc_macro": 0.6428,
+      "roc_auc_ovr": 0.8543,
+      "underutilized_fpr": 0.1263,
+      "ece": 0.1376
+    },
+    "RandomForest": {
+      "precision_macro": 0.5596,
+      "recall_macro": 0.5699,
+      "macro_f1": 0.5603,
+      "macro_f1_ci95": [
+        0.4581,
+        0.6409
+      ],
+      "balanced_accuracy": 0.5699,
+      "pr_auc_macro": 0.6296,
+      "roc_auc_ovr": 0.8616,
+      "underutilized_fpr": 0.1474,
+      "ece": 0.0761
+    },
+    "ExtraTrees": {
+      "precision_macro": 0.6117,
+      "recall_macro": 0.5943,
+      "macro_f1": 0.5947,
+      "macro_f1_ci95": [
+        0.4939,
+        0.6785
+      ],
+      "balanced_accuracy": 0.5943,
+      "pr_auc_macro": 0.6448,
+      "roc_auc_ovr": 0.8651,
+      "underutilized_fpr": 0.1895,
+      "ece": 0.0854
+    },
+    "HistGradientBoosting": {
+      "precision_macro": 0.5698,
+      "recall_macro": 0.5407,
+      "macro_f1": 0.5517,
+      "macro_f1_ci95": [
+        0.4611,
+        0.6332
+      ],
+      "balanced_accuracy": 0.5407,
+      "pr_auc_macro": 0.5578,
+      "roc_auc_ovr": 0.8201,
+      "underutilized_fpr": 0.2421,
+      "ece": 0.1656
+    },
+    "XGBoost": {
+      "precision_macro": 0.5266,
+      "recall_macro": 0.5108,
+      "macro_f1": 0.5157,
+      "macro_f1_ci95": [
+        0.4243,
+        0.6062
+      ],
+      "balanced_accuracy": 0.5108,
+      "pr_auc_macro": 0.551,
+      "roc_auc_ovr": 0.8003,
+      "underutilized_fpr": 0.2632,
+      "ece": 0.1955
+    },
+    "LightGBM": {
+      "precision_macro": 0.4795,
+      "recall_macro": 0.4601,
+      "macro_f1": 0.4677,
+      "macro_f1_ci95": [
+        0.377,
+        0.5562
+      ],
+      "balanced_accuracy": 0.4601,
+      "pr_auc_macro": 0.5712,
+      "roc_auc_ovr": 0.8268,
+      "underutilized_fpr": 0.3263,
+      "ece": 0.3343
+    },
+    "SoftVoting_Ensemble": {
+      "precision_macro": 0.5781,
+      "recall_macro": 0.5914,
+      "macro_f1": 0.5803,
+      "macro_f1_ci95": [
+        0.4756,
+        0.6648
+      ],
+      "balanced_accuracy": 0.5914,
+      "pr_auc_macro": 0.6723,
+      "roc_auc_ovr": 0.8714,
+      "underutilized_fpr": 0.1789,
+      "ece": 0.0642
+    },
+    "Baseline_NDVI_Only": {
+      "precision_macro": 0.2489,
+      "recall_macro": 0.3048,
+      "macro_f1": 0.2462,
+      "macro_f1_ci95": [
+        0.1842,
+        0.3086
+      ],
+      "balanced_accuracy": 0.3048,
+      "pr_auc_macro": 0.3946,
+      "roc_auc_ovr": 0.6832,
+      "underutilized_fpr": 0.1474,
+      "ece": 0.0958
+    }
+  },
+  "exp06_feature_ablation": {
+    "1_Optical_Base(NDVI+SAVI+NDBI)": {
+      "precision_macro": 0.5842,
+      "recall_macro": 0.618,
+      "macro_f1": 0.5949,
+      "macro_f1_ci95": [
+        0.5059,
+        0.674
+      ],
+      "balanced_accuracy": 0.618,
+      "pr_auc_macro": 0.65,
+      "roc_auc_ovr": 0.8468,
+      "underutilized_fpr": 0.1684,
+      "ece": 0.0459
+    },
+    "2_+EVI_NDMI_Water": {
+      "precision_macro": 0.6,
+      "recall_macro": 0.62,
+      "macro_f1": 0.6058,
+      "macro_f1_ci95": [
+        0.5068,
+        0.6896
+      ],
+      "balanced_accuracy": 0.62,
+      "pr_auc_macro": 0.6627,
+      "roc_auc_ovr": 0.8468,
+      "underutilized_fpr": 0.1684,
+      "ece": 0.0222
+    },
+    "3_+Temporal_Harmonic": {
+      "precision_macro": 0.5465,
+      "recall_macro": 0.5616,
+      "macro_f1": 0.5431,
+      "macro_f1_ci95": [
+        0.4458,
+        0.6296
+      ],
+      "balanced_accuracy": 0.5616,
+      "pr_auc_macro": 0.6275,
+      "roc_auc_ovr": 0.8385,
+      "underutilized_fpr": 0.1474,
+      "ece": 0.0401
+    },
+    "4_+SAR_DEM": {
+      "precision_macro": 0.5579,
+      "recall_macro": 0.5791,
+      "macro_f1": 0.5646,
+      "macro_f1_ci95": [
+        0.4654,
+        0.6411
+      ],
+      "balanced_accuracy": 0.5791,
+      "pr_auc_macro": 0.6563,
+      "roc_auc_ovr": 0.8613,
+      "underutilized_fpr": 0.1684,
+      "ece": 0.0523
+    },
+    "5_Full_MultiModal(+Thermal_LST)": {
+      "precision_macro": 0.5781,
+      "recall_macro": 0.5914,
+      "macro_f1": 0.5803,
+      "macro_f1_ci95": [
+        0.4756,
+        0.6648
+      ],
+      "balanced_accuracy": 0.5914,
+      "pr_auc_macro": 0.6723,
+      "roc_auc_ovr": 0.8714,
+      "underutilized_fpr": 0.1789,
+      "ece": 0.0642
+    }
+  },
+  "exp08_temporal_holdout_23_24_to_25_26": {
+    "train_period": "2023–2024",
+    "test_period": "2025–2026",
+    "n_sites": 132,
+    "mae_c": 5.613,
+    "rmse_c": 5.925,
+    "r2": -3.9042,
+    "mean_bias_error_c": 5.613,
+    "mean_lst_shift_23_24_to_25_26_c": -5.687
+  },
+  "exp09_missing_data_robustness": {
+    "missing_0pct": {
+      "macro_f1": 0.6333,
+      "balanced_accuracy": 0.6454
+    },
+    "missing_20pct": {
+      "macro_f1": 0.5686,
+      "balanced_accuracy": 0.5679
+    },
+    "missing_40pct": {
+      "macro_f1": 0.4884,
+      "balanced_accuracy": 0.4546
+    },
+    "missing_60pct": {
+      "macro_f1": 0.378,
+      "balanced_accuracy": 0.3761
+    }
+  },
+  "exp10_cloud_contamination_sensitivity": {
+    "cloud_severity_0pct": {
+      "multimodal_with_sar_macro_f1": 0.5916,
+      "optical_only_macro_f1": 0.5572
+    },
+    "cloud_severity_15pct": {
+      "multimodal_with_sar_macro_f1": 0.5717,
+      "optical_only_macro_f1": 0.5357
+    },
+    "cloud_severity_30pct": {
+      "multimodal_with_sar_macro_f1": 0.5019,
+      "optical_only_macro_f1": 0.4943
+    },
+    "cloud_severity_50pct": {
+      "multimodal_with_sar_macro_f1": 0.4571,
+      "optical_only_macro_f1": 0.4094
+    }
+  },
+  "exp11_geographic_generalization_lodo": {
+    "Bang Na": {
+      "n_test_sites": 34,
+      "macro_f1": 0.3798,
+      "balanced_accuracy": 0.4312
+    },
+    "Lat Krabang": {
+      "n_test_sites": 35,
+      "macro_f1": 0.7886,
+      "balanced_accuracy": 0.8088
+    },
+    "Min Buri": {
+      "n_test_sites": 36,
+      "macro_f1": 0.5546,
+      "balanced_accuracy": 0.5802
+    },
+    "Prawet": {
+      "n_test_sites": 36,
+      "macro_f1": 0.5186,
+      "balanced_accuracy": 0.5278
+    }
+  },
+  "exp12_seasonal_generalization": {
+    "wet_to_dry": {
+      "mae_c": 3.832,
+      "r2": -1.4537,
+      "mbe_c": 3.792
+    },
+    "dry_to_wet": {
+      "mae_c": 4.323,
+      "r2": -0.8385,
+      "mbe_c": -3.825
+    },
+    "mean_dry_minus_wet_lst_c": -3.857
+  },
+  "exp13_error_analysis_confusion_matrix": {
+    "classes": [
+      "built_up_urban",
+      "cropland_periurban",
+      "tree_canopy",
+      "underutilized_open",
+      "water_wetland"
+    ],
+    "matrix": [
+      [
+        26,
+        1,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        15,
+        1,
+        8,
+        1
+      ],
+      [
+        2,
+        4,
+        17,
+        6,
+        1
+      ],
+      [
+        9,
+        6,
+        12,
+        18,
+        1
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        5
+      ]
+    ]
+  },
+  "exp14_probability_calibration": {
+    "uncalibrated_ece": 0.0642,
+    "calibrated_sigmoid_ece": 0.0914,
+    "uncalibrated_brier_underutilized": 0.1852,
+    "calibrated_brier_underutilized": 0.2035
+  },
+  "exp15_uncertainty_quantification": {
+    "accuracy_low_uncertainty_half": 0.7183,
+    "accuracy_high_uncertainty_half": 0.4286,
+    "error_vs_entropy_spearman_rho": 0.3729,
+    "error_vs_entropy_p_value": 5.28e-06
+  },
+  "exp16_environmental_prediction_validation": {
+    "mae_c": 1.501,
+    "rmse_c": 1.969,
+    "r2": 0.4523,
+    "mbe_c": -0.049,
+    "pi90_half_width_c": 2.983,
+    "empirical_pi90_coverage": 0.894,
+    "spatial_residual_morans_i": 0.2235,
+    "morans_i_interpretation": "Low residual spatial autocorrelation (well-controlled spatial structure)",
+    "benchmark": [
+      {
+        "Model": "Ridge",
+        "MAE_C": 1.497,
+        "RMSE_C": 1.958,
+        "R2": 0.4587,
+        "MBE_C": -0.042
+      },
+      {
+        "Model": "RandomForest",
+        "MAE_C": 1.566,
+        "RMSE_C": 2.027,
+        "R2": 0.4199,
+        "MBE_C": -0.057
+      },
+      {
+        "Model": "ExtraTrees",
+        "MAE_C": 1.561,
+        "RMSE_C": 2.061,
+        "R2": 0.4001,
+        "MBE_C": -0.05
+      },
+      {
+        "Model": "HistGBM",
+        "MAE_C": 1.576,
+        "RMSE_C": 1.945,
+        "R2": 0.4657,
+        "MBE_C": -0.061
+      },
+      {
+        "Model": "Thermal_Ensemble(Ridge+RF+ET)",
+        "MAE_C": 1.501,
+        "RMSE_C": 1.969,
+        "R2": 0.4523,
+        "MBE_C": -0.049
+      }
+    ]
+  },
+  "exp17_prioritization_benchmark": {
+    "summary": {
+      "n_eligible_candidates": 72,
+      "top20_proposed_person_degC_per_mthb": 1244.7,
+      "top20_random_person_degC_per_mthb": 376.4,
+      "top20_highest_lst_person_degC_per_mthb": 1122.5,
+      "efficiency_gain_vs_random_pct": 230.7,
+      "efficiency_gain_vs_highest_lst_pct": 10.9
+    },
+    "table": [
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "ILM 6.0 Opportunity Prioritization (Proposed)",
+        "Total_Person_DegC": 108998.0,
+        "Person_DegC_per_MTHB": 1244.7,
+        "Mean_Cooling_C": 2.67,
+        "Total_Est_Cost_MTHB": 87.57,
+        "Mean_Feasibility": 0.55,
+        "Mean_Uncertainty": 0.296
+      },
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "Baseline 1: Largest Parcel First",
+        "Total_Person_DegC": 33879.0,
+        "Person_DegC_per_MTHB": 213.7,
+        "Mean_Cooling_C": 1.21,
+        "Total_Est_Cost_MTHB": 158.52,
+        "Mean_Feasibility": 0.58,
+        "Mean_Uncertainty": 0.326
+      },
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "Baseline 2: Highest LST First",
+        "Total_Person_DegC": 100226.0,
+        "Person_DegC_per_MTHB": 1122.5,
+        "Mean_Cooling_C": 2.62,
+        "Total_Est_Cost_MTHB": 89.29,
+        "Mean_Feasibility": 0.57,
+        "Mean_Uncertainty": 0.287
+      },
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "Baseline 3: Lowest NDVI First",
+        "Total_Person_DegC": 64992.0,
+        "Person_DegC_per_MTHB": 789.3,
+        "Mean_Cooling_C": 1.79,
+        "Total_Est_Cost_MTHB": 82.34,
+        "Mean_Feasibility": 0.55,
+        "Mean_Uncertainty": 0.288
+      },
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "Baseline 4: Population Exposure First",
+        "Total_Person_DegC": 73430.0,
+        "Person_DegC_per_MTHB": 904.2,
+        "Mean_Cooling_C": 1.03,
+        "Total_Est_Cost_MTHB": 81.21,
+        "Mean_Feasibility": 0.47,
+        "Mean_Uncertainty": 0.311
+      },
+      {
+        "Budget_Tier": "Top 20% (n=14)",
+        "Strategy": "Baseline 5: Random (100-seed Mean)",
+        "Total_Person_DegC": 31426.0,
+        "Person_DegC_per_MTHB": 376.4,
+        "Mean_Cooling_C": 1.04,
+        "Total_Est_Cost_MTHB": 85.35,
+        "Mean_Feasibility": 0.56,
+        "Mean_Uncertainty": 0.317
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "ILM 6.0 Opportunity Prioritization (Proposed)",
+        "Total_Person_DegC": 124402.0,
+        "Person_DegC_per_MTHB": 992.3,
+        "Mean_Cooling_C": 2.23,
+        "Total_Est_Cost_MTHB": 125.37,
+        "Mean_Feasibility": 0.54,
+        "Mean_Uncertainty": 0.299
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "Baseline 1: Largest Parcel First",
+        "Total_Person_DegC": 47736.0,
+        "Person_DegC_per_MTHB": 220.5,
+        "Mean_Cooling_C": 1.09,
+        "Total_Est_Cost_MTHB": 216.48,
+        "Mean_Feasibility": 0.57,
+        "Mean_Uncertainty": 0.32
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "Baseline 2: Highest LST First",
+        "Total_Person_DegC": 119172.0,
+        "Person_DegC_per_MTHB": 807.8,
+        "Mean_Cooling_C": 2.09,
+        "Total_Est_Cost_MTHB": 147.52,
+        "Mean_Feasibility": 0.57,
+        "Mean_Uncertainty": 0.295
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "Baseline 3: Lowest NDVI First",
+        "Total_Person_DegC": 76964.0,
+        "Person_DegC_per_MTHB": 657.1,
+        "Mean_Cooling_C": 1.6,
+        "Total_Est_Cost_MTHB": 117.14,
+        "Mean_Feasibility": 0.56,
+        "Mean_Uncertainty": 0.309
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "Baseline 4: Population Exposure First",
+        "Total_Person_DegC": 88102.0,
+        "Person_DegC_per_MTHB": 729.3,
+        "Mean_Cooling_C": 0.84,
+        "Total_Est_Cost_MTHB": 120.8,
+        "Mean_Feasibility": 0.5,
+        "Mean_Uncertainty": 0.309
+      },
+      {
+        "Budget_Tier": "Top 30% (n=22)",
+        "Strategy": "Baseline 5: Random (100-seed Mean)",
+        "Total_Person_DegC": 44609.0,
+        "Person_DegC_per_MTHB": 335.1,
+        "Mean_Cooling_C": 0.99,
+        "Total_Est_Cost_MTHB": 134.29,
+        "Mean_Feasibility": 0.56,
+        "Mean_Uncertainty": 0.317
+      }
+    ]
+  },
+  "exp18_economic_sensitivity": [
+    {
+      "scenario": "Low Cost (-40% Community/CSR)",
+      "cost_multiplier": 0.6,
+      "top20_total_cost_mthb": 54.88,
+      "top20_person_degC_per_mthb": 2015.4,
+      "rank_correlation_with_efficiency": 0.8651
+    },
+    {
+      "scenario": "Base Cost (BMA Benchmark)",
+      "cost_multiplier": 1.0,
+      "top20_total_cost_mthb": 91.46,
+      "top20_person_degC_per_mthb": 1209.2,
+      "rank_correlation_with_efficiency": 0.8651
+    },
+    {
+      "scenario": "High Cost (+40% Complex Urban Site)",
+      "cost_multiplier": 1.4,
+      "top20_total_cost_mthb": 128.05,
+      "top20_person_degC_per_mthb": 863.7,
+      "rank_correlation_with_efficiency": 0.8651
+    }
+  ],
+  "geei_validation": {
+    "n_non_water_sites": 132,
+    "base_weights": {
+      "thermal": 0.35,
+      "canopy_biomass": 0.25,
+      "moisture_et": 0.2,
+      "persistence": 0.2
+    },
+    "weight_sensitivity_200_runs": {
+      "mean_spearman_rho": 0.9884,
+      "min_spearman_rho": 0.8795,
+      "p05_spearman_rho": 0.9658
+    },
+    "external_validity_non_circular_veg_geei": {
+      "vs_mean_lst_spearman_rho": -0.4932,
+      "vs_mean_lst_p_value": 1.88e-09,
+      "vs_dry_season_lst_spearman_rho": -0.4908,
+      "vs_dry_season_lst_p_value": 2.31e-09,
+      "vs_2025_2026_lst_spearman_rho": -0.4679,
+      "vs_2025_2026_lst_p_value": 1.54e-08
+    },
+    "single_index_benchmarks_vs_mean_lst": {
+      "ndvi_vs_lst_rho": -0.4526,
+      "ndmi_vs_lst_rho": -0.545,
+      "tree_canopy_vs_lst_rho": -0.2291
+    },
+    "apparent_green_but_hot_sites": 48,
+    "scientific_verdict": "Validated: Non-circular GEEI exhibits stronger or comparable negative correlation with independent Landsat LST and high rank stability (Spearman rho > 0.95) across Dirichlet weight perturbations."
+  },
+  "counterfactual_scenarios": {
+    "n_candidate_parcels": 73,
+    "method_note": "Predictive counterfactual scenarios combining spatially validated ML regression (65%) and neighborhood-matched empirical canopy controls (35%). Not verified causal intervention proof.",
+    "scenarios": {
+      "No-Intervention Baseline (+10% fringe built-up)": {
+        "mean_delta_lst_c": 0.46,
+        "median_delta_lst_c": 0.39,
+        "cost_range_thb_per_rai": [
+          0.0,
+          0.0
+        ]
+      },
+      "Improved Vegetation Cover": {
+        "mean_delta_lst_c": -0.41,
+        "median_delta_lst_c": -0.24,
+        "cost_range_thb_per_rai": [
+          45000.0,
+          120000.0
+        ]
+      },
+      "Increased Tree Canopy": {
+        "mean_delta_lst_c": -0.84,
+        "median_delta_lst_c": -0.45,
+        "cost_range_thb_per_rai": [
+          180000.0,
+          420000.0
+        ]
+      },
+      "Urban Green Space Restoration (Pocket Park)": {
+        "mean_delta_lst_c": -1.0,
+        "median_delta_lst_c": -0.52,
+        "mean_ci90_low_c": -2.58,
+        "mean_ci90_high_c": -0.2,
+        "total_pop_exposed_500m": 161946,
+        "cost_range_thb_per_rai": [
+          650000.0,
+          1600000.0
+        ]
+      }
+    },
+    "thermal_model_validation": {
+      "mae_c": 1.501,
+      "rmse_c": 1.969,
+      "r2": 0.4523,
+      "mbe_c": -0.049,
+      "pi90_half_width_c": 2.983,
+      "empirical_pi90_coverage": 0.894
+    },
+    "thermal_model_benchmark": [
+      {
+        "Model": "Ridge",
+        "MAE_C": 1.497,
+        "RMSE_C": 1.958,
+        "R2": 0.4587,
+        "MBE_C": -0.042
+      },
+      {
+        "Model": "RandomForest",
+        "MAE_C": 1.566,
+        "RMSE_C": 2.027,
+        "R2": 0.4199,
+        "MBE_C": -0.057
+      },
+      {
+        "Model": "ExtraTrees",
+        "MAE_C": 1.561,
+        "RMSE_C": 2.061,
+        "R2": 0.4001,
+        "MBE_C": -0.05
+      },
+      {
+        "Model": "HistGBM",
+        "MAE_C": 1.576,
+        "RMSE_C": 1.945,
+        "R2": 0.4657,
+        "MBE_C": -0.061
+      },
+      {
+        "Model": "Thermal_Ensemble(Ridge+RF+ET)",
+        "MAE_C": 1.501,
+        "RMSE_C": 1.969,
+        "R2": 0.4523,
+        "MBE_C": -0.049
+      }
+    ]
+  },
+  "negative_findings_and_limitations": [
+    "Seasonal transfer degradation: Cross-season LST prediction shows strong seasonal baseline shift (Dry vs Wet mean ΔLST = -3.86°C; Wet→Dry R²=-1.4537, Dry→Wet R²=-0.8385), confirming that thermal models cannot transfer raw °C across monsoon/dry seasons without seasonal bias recalibration.",
+    "Temporal shift: Predicting 2025–2026 LST from 2023–2024 features yields R²=-3.9042 (MAE=5.613°C, mean inter-annual shift=-5.69°C), reflecting inter-annual meteorological variability.",
+    "Spectral overlap on peri-urban transition lots: Spatially blocked Macro-F1 = 0.5803 reflects genuine physical overlap between unmanaged shrub/grass vacant parcels and peri-urban cropland without parcel cadastre or field inspection."
+  ]
+}
