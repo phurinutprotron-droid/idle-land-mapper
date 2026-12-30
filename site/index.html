@@ -71,6 +71,30 @@
       margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule);
       font-size: 0.74rem; color: var(--muted); line-height: 1.55;
     }
+    .api-badge {
+      display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+      padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      background: var(--surface-muted); color: var(--muted); border: 1px solid var(--rule);
+    }
+    .api-badge.live { background: var(--pine-soft); color: var(--pine); border-color: #C7DEC9; }
+    .api-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .btn-primary {
+      background: var(--pine); color: #FFFFFF; border: 1px solid var(--pine);
+      font-family: inherit; font-size: 0.84rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--pine-mid); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-ghost {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+      font-family: inherit; font-size: 0.82rem; font-weight: 500;
+      padding: 7px 12px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface-muted); }
+    .sat-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .sat-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; }
+    .sat-card img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); }
+    .sat-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 
     /* Main Content */
     .main { flex: 1; min-width: 0; padding: 28px 34px 48px 34px; max-width: 1360px; }
@@ -178,6 +202,7 @@
       <button class="nav-btn" data-view="v5"><span class="nav-num">05</span>ผลวิจัย 18 การทดลอง &amp; กราฟ</button>
     </nav>
     <div class="sidebar-foot">
+      <div id="apiStatusBadge" class="api-badge"><span class="api-dot"></span>Checking Edge API...</div><br />
       <strong>ขอบเขตจริยธรรมและกฎหมาย</strong><br />
       แสดงผลเป็นตัวชี้วัดคัดกรองเชิงสถิติจากข้อมูลดาวเทียมเปิดจริง 100% เพื่อการฟื้นฟูสิ่งแวดล้อมและเตือนภัยป่าไม้
       ไม่ระบุข้อมูลเจ้าของที่ดิน (PDPA) และไม่กล่าวหาการกระทำผิดกฎหมายโดยอัตโนมัติ
@@ -276,14 +301,35 @@
     <!-- VIEW 03: MODULE E PLANTING OPTIMIZER -->
     <section id="v3" class="view-section">
       <div class="page-header">
-        <div class="eyebrow">03 / MODULE E • PHYSICAL PLANTABILITY, COOLING SPILLOVER &amp; SUBMODULAR AI</div>
+        <div class="eyebrow">03 / MODULE E • LIVE CLOUDFLARE EDGE SUBMODULAR AI OPTIMIZER</div>
         <h1 class="page-title">แนะนำพิกัดที่ปลูกได้จริงเพื่อลดร้อนวงกว้างและกักเก็บคาร์บอนสูงสุด</h1>
-        <p class="page-lead">คัดกรองพื้นที่ปลูกได้จริงจาก ESA WorldCover 10 ม. + NDMI + DEM แล้วจัดเครือข่ายจุดปลูกด้วย Submodular Lazy-Greedy Optimizer (Nemhauser et al., 1978) เพื่อลดการซ้อนทับของรัศมีความเย็น (Doick et al., 2014) และเพิ่มคาร์บอน (IPCC / อบก. T-VER)</p>
+        <p class="page-lead">ปรับเลือกเมือง จำนวนจุดปลูก (K) และน้ำหนักสมดุลลดร้อน–คาร์บอน (λ) เพื่อรัน Submodular Spatial AI สด ๆ บน Cloudflare Edge API</p>
+      </div>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="v3City">เลือกพื้นที่ 500×500 ม.</label>
+          <select id="v3City">
+            <option value="eastern_bangkok">กรุงเทพฯ ตะวันออก (2,150 ช่อง)</option>
+            <option value="chiang_mai">เชียงใหม่ (728 ช่อง)</option>
+            <option value="khon_kaen">ขอนแก่น (756 ช่อง)</option>
+          </select>
+        </div>
+        <div class="ctrl-group" style="min-width:150px;">
+          <label for="v3K">จำนวนจุดปลูก (K): <strong id="v3KVal">25</strong> จุด</label>
+          <input type="range" id="v3K" min="5" max="35" step="5" value="25" />
+        </div>
+        <div class="ctrl-group" style="min-width:210px;">
+          <label for="v3Lam">สมดุลลดร้อน ↔ คาร์บอน (λ): <strong id="v3LamVal">0.35</strong></label>
+          <input type="range" id="v3Lam" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+        <button id="v3RunBtn" class="btn-primary">คำนวณเครือข่ายสด (Edge API)</button>
+        <button id="v3CsvBtn" class="btn-ghost">ดาวน์โหลดแผน CSV</button>
+        <span id="v3Latency" style="font-family:'IBM Plex Mono',monospace;font-size:0.76rem;color:var(--pine-mid);"></span>
       </div>
       <div class="kpi-grid" id="v3Kpis"></div>
       <div class="two-col-eq">
         <div class="card">
-          <h3>รัศมีความเย็นแผ่วงกว้าง &amp; 25 พิกัดปลูกจริง (กทม. ตะวันออก 500 ม.)</h3>
+          <h3 id="v3MapTitle">รัศมีความเย็นแผ่วงกว้าง &amp; พิกัดปลูกจริง</h3>
           <div id="v3Map" class="plot-box"></div>
         </div>
         <div class="card">
@@ -293,7 +339,7 @@
         </div>
       </div>
       <div class="card">
-        <h3>รายการพิกัดแนะนำให้ปลูกจริง อันดับ #1–#25 (ปลูกได้จริง 100%)</h3>
+        <h3 id="v3TblTitle">รายการพิกัดแนะนำให้ปลูกจริง (ปลูกได้จริง 100%)</h3>
         <div class="tbl-wrap"><table id="v3SitesTable"></table></div>
       </div>
       <div class="card-muted">
@@ -339,6 +385,26 @@
           <h3>40 พิกัดแจ้งเตือนเร่งด่วนสูงสุด (Ranger Patrol Shortlist)</h3>
           <div class="tbl-wrap"><table id="v4HotTable"></table></div>
         </div>
+      </div>
+      <div class="card">
+        <h3>ซูมตรวจภาพ Sentinel-2 L2A สด ก่อน–หลัง ล็อกฤดูกาลเดียวกัน (Live Cloudflare Edge → Element84 STAC)</h3>
+        <div class="controls" style="margin-bottom:10px;border:0;padding:0;background:transparent;">
+          <div class="ctrl-group" style="min-width:290px;">
+            <label for="v4HotPick">เลือกพิกัดแจ้งเตือน (Top 40 ทั่วไทย)</label>
+            <select id="v4HotPick"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="v4Season">ล็อกเดือน/ฤดูกาลที่เปรียบเทียบ</label>
+            <select id="v4Season">
+              <option value="auto">อัตโนมัติ (พ.ย.–ธ.ค. / ภาคใต้ ก.พ.–เม.ย.)</option>
+              <option value="nov_dec">ปลายฝน–ต้นหนาว (พ.ย.–ธ.ค.)</option>
+              <option value="sep_nov">ปลายฤดูฝน (ก.ย.–พ.ย.)</option>
+              <option value="jan_mar">ฤดูแล้ง (ม.ค.–มี.ค.)</option>
+            </select>
+          </div>
+          <button id="v4VerifyBtn" class="btn-primary">ดึงภาพ Sentinel-2 สด (Same-Season Match)</button>
+        </div>
+        <div id="v4VerifyOut" style="font-size:0.84rem;color:var(--muted);">เลือกพิกัดแล้วกดปุ่มเพื่อค้นหาภาพ Sentinel-2 ปี 2020–2021 เทียบ 2025–2026 ที่วันในรอบปีตรงกัน (|ΔDOY| น้อยที่สุด)</div>
       </div>
       <div class="card-muted">
         <strong>หมายเหตุด้านกฎหมายและวิชาการ:</strong> ผลลัพธ์เป็นระบบคัดกรองเตือนภัยล่วงหน้าจากดาวเทียมเพื่อช่วยเจ้าหน้าที่จัดลำดับการลงตรวจพื้นที่
@@ -524,18 +590,26 @@ function drawV2() {
   ], top20.map(x => [x[0], fmt(x[1], 4), fmt(x[2], 4), fmt(x[3], 1), fmt(x[4], 1), fmt(x[5], 2), fmtInt(x[7]), `<b>${fmt(x[6], 1)}</b>`]));
 }
 
-/* ---------- VIEW 03: MODULE E ---------- */
-function drawV3() {
-  const me = STATE.modE;
-  const eb = me.summary.eastern_bangkok_500m, op = eb.optimal_portfolio, g = eb.gains_pct;
+/* ---------- VIEW 03: MODULE E (LIVE CLOUDFLARE EDGE API) ---------- */
+function renderV3Payload(payload) {
+  STATE.lastV3Sites = payload.sites || [];
+  const op = payload.optimal_portfolio, g = payload.gains_pct || {};
+  document.getElementById('v3MapTitle').textContent = `รัศมีความเย็นแผ่วงกว้าง & ${payload.sites.length} พิกัดปลูกจริง (${payload.city_name_th})`;
+  document.getElementById('v3TblTitle').textContent = `รายการพิกัดแนะนำให้ปลูกจริง อันดับ #1–#${payload.sites.length} (ปลูกได้จริง 100%)`;
+  if (payload.elapsed_ms !== undefined) {
+    document.getElementById('v3Latency').textContent = `Edge API: ${payload.elapsed_ms} ms (λ=${payload.lambda_carbon.toFixed(2)})`;
+  }
+
   setKpis('v3Kpis', [
-    { label: 'จุดปลูกได้จริง 100% (กทม. ตะวันออก)', val: `${op.n_actually_plantable} จุด`, sub: `${fmt(eb.total_plantable_area_ha * 6.25, 0)} ไร่ • ~${fmtInt(eb.total_est_trees)} ต้น` },
+    { label: `จุดปลูกได้จริง 100% (${payload.city_name_th})`, val: `${op.n_actually_plantable} จุด`, sub: `${fmtInt(payload.total_plantable_area_rai || (payload.total_plantable_area_ha * 6.25))} ไร่ • ~${fmtInt(payload.total_est_trees)} ต้น` },
     { label: 'รัศมีความเย็นแผ่วงกว้าง (≥0.1°C)', val: `${fmt(op.total_cooled_cells * 0.25, 1)} ตร.กม.`, sub: `ประชากรรับอานิสงส์ ${fmtInt(op.total_cooled_residents)} คน` },
     { label: 'กักเก็บคาร์บอน (IPCC/อบก.)', val: `${fmt(op.total_carbon_tco2_yr, 1)} tCO₂e/ปี`, sub: `สะสม 20 ปี ~${fmtInt(op.total_carbon_20yr_tco2)} tCO₂e` },
-    { label: 'เหนือกว่าวิธีเลือกจุดร้อนสุด', val: `+${g.cooling_vs_highest_lst_pct.toFixed(1)}%`, sub: `+${g.cooling_vs_naive_topk_pct.toFixed(1)}% เทียบ Naive Top-K` },
+    { label: 'เหนือกว่าวิธีเลือกจุดร้อนสุด', val: `${g.cooling_vs_highest_lst_pct >= 0 ? '+' : ''}${fmt(g.cooling_vs_highest_lst_pct || 0, 1)}%`, sub: `${g.cooling_vs_naive_topk_pct >= 0 ? '+' : ''}${fmt(g.cooling_vs_naive_topk_pct || 0, 1)}% เทียบ Naive Top-K` },
   ]);
 
-  const pl = me.bkk_plume, st = me.bkk_optimal_sites;
+  const pl = payload.plume || [], st = payload.sites || [];
+  const cLat = st.length ? st.reduce((a, b) => a + b.lat, 0) / st.length : 13.73;
+  const cLon = st.length ? st.reduce((a, b) => a + b.lon, 0) / st.length : 100.70;
   Plotly.newPlot('v3Map', [
     {
       type: 'scattermap', mode: 'markers', name: 'รัศมีความเย็น (°C)',
@@ -544,7 +618,7 @@ function drawV3() {
       text: pl.map(p => `รัศมีความเย็น: -${p[2]} °C`), hoverinfo: 'text',
     },
     {
-      type: 'scattermap', mode: 'markers+text', name: '25 พิกัดแนะนำให้ปลูก',
+      type: 'scattermap', mode: 'markers+text', name: `${st.length} พิกัดแนะนำให้ปลูก`,
       lat: st.map(s => s.lat), lon: st.map(s => s.lon),
       marker: { size: 12, color: PINE },
       text: st.map(s => `#${s.rank}`), textposition: 'top center', textfont: { size: 9, color: INK },
@@ -552,25 +626,53 @@ function drawV3() {
       hoverinfo: 'text',
     }
   ], {
-    map: { style: 'carto-positron', center: { lat: 13.73, lon: 100.70 }, zoom: 10.3 },
+    map: { style: 'carto-positron', center: { lat: cLat, lon: cLon }, zoom: st.length > 20 ? 10.3 : 10.8 },
     margin: { l: 0, r: 0, t: 4, b: 0 }, height: 470, showlegend: true,
     legend: { orientation: 'h', y: 1.02 }, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT }
   }, { responsive: true });
 
-  const bench = [...eb.benchmark_comparison].sort((a,b) => a.network_cooling_impact_uhi_weighted - b.network_cooling_impact_uhi_weighted);
-  const shortN = s => s.includes('Module E') ? 'Module E (Submodular)' : s.includes('Naive') ? 'Naive Top-K' : s.includes('Highest-LST') ? 'Highest-LST' : s.includes('Lowest-NDVI') ? 'Lowest-NDVI' : 'Random';
+  const bench = [...(payload.benchmark_comparison || [])].sort((a,b) => a.network_cooling_impact_uhi_weighted - b.network_cooling_impact_uhi_weighted);
+  const shortN = s => s.includes('Module E') ? 'Module E (Submodular)' : s.includes('Naive') ? 'Naive Top-K' : s.includes('Highest-LST') ? 'Highest-LST' : s.includes('Lowest') ? 'Lowest-NDVI/GEEI' : 'Random';
+  const maxVal = Math.max(...bench.map(r => r.network_cooling_impact_uhi_weighted), 1);
+  const scaleDiv = maxVal >= 1e6 ? 1e6 : 1e3;
+  const unitLbl = maxVal >= 1e6 ? 'M' : 'k';
   Plotly.newPlot('v3BenchChart', [{
     type: 'bar', orientation: 'h',
     y: bench.map(r => shortN(r.Strategy)),
-    x: bench.map(r => r.network_cooling_impact_uhi_weighted / 1e6),
-    text: bench.map(r => `${(r.network_cooling_impact_uhi_weighted/1e6).toFixed(2)}M (${r.plantable_compliance_pct}% ปลูกได้)`),
+    x: bench.map(r => r.network_cooling_impact_uhi_weighted / scaleDiv),
+    text: bench.map(r => `${(r.network_cooling_impact_uhi_weighted/scaleDiv).toFixed(2)}${unitLbl} (${r.plantable_compliance_pct}% ปลูกได้)`),
     textposition: 'outside',
     marker: { color: bench.map(r => r.Strategy.includes('Module E') ? PINE : '#9CA3AF') },
   }], {
-    margin: { l: 130, r: 95, t: 10, b: 34 }, height: 230,
-    xaxis: { title: 'Wide-Area Cooling Impact (Millions)', range: [0, 12.8], gridcolor: '#ECEAE3' },
+    margin: { l: 130, r: 105, t: 10, b: 34 }, height: 230,
+    xaxis: { title: `Wide-Area Cooling Impact (${unitLbl})`, range: [0, (maxVal / scaleDiv) * 1.38], gridcolor: '#ECEAE3' },
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, size: 11 }
   }, { responsive: true, displayModeBar: false });
+
+  renderTable('v3SitesTable', [
+    { label: 'อันดับ', num: true }, { label: 'รหัสช่อง' }, { label: 'Lat', num: true }, { label: 'Lon', num: true },
+    { label: 'รูปแบบการปลูกที่แนะนำ' }, { label: 'ปลูกได้ (ไร่)', num: true }, { label: 'ต้นไม้ (~ต้น)', num: true },
+    { label: 'ลดร้อน (°C)', num: true }, { label: 'รัศมี L (ม.)', num: true }, { label: 'ประชากรรัศมี', num: true }, { label: 'คาร์บอน (tCO₂e/ปี)', num: true }
+  ], st.map(s => [
+    `<b>#${s.rank}</b>`, s.cell_id, fmt(s.lat, 4), fmt(s.lon, 4), s.typology_th,
+    fmt(s.plantable_rai, 1), fmtInt(s.trees), `-${fmt(s.local_cool_c, 2)}`, fmtInt(s.decay_m), fmtInt(s.pop), `<b>${fmt(s.carbon_yr, 1)}</b>`
+  ]));
+}
+
+function drawV3() {
+  const me = STATE.modE;
+  const eb = me.summary.eastern_bangkok_500m;
+  renderV3Payload({
+    city_name_th: 'กรุงเทพฯ ตะวันออก (4 เขต)',
+    lambda_carbon: 0.35,
+    total_plantable_area_ha: eb.total_plantable_area_ha,
+    total_est_trees: eb.total_est_trees,
+    optimal_portfolio: eb.optimal_portfolio,
+    gains_pct: eb.gains_pct,
+    benchmark_comparison: eb.benchmark_comparison,
+    plume: me.bkk_plume,
+    sites: me.bkk_optimal_sites,
+  });
 
   const pf = me.pareto_bkk_500m;
   Plotly.newPlot('v3ParetoChart', [{
@@ -586,15 +688,38 @@ function drawV3() {
     yaxis: { title: 'Cooling Impact (M)', gridcolor: '#ECEAE3' },
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, size: 11 }
   }, { responsive: true, displayModeBar: false });
+}
 
-  renderTable('v3SitesTable', [
-    { label: 'อันดับ', num: true }, { label: 'รหัสช่อง' }, { label: 'Lat', num: true }, { label: 'Lon', num: true },
-    { label: 'รูปแบบการปลูกที่แนะนำ' }, { label: 'ปลูกได้ (ไร่)', num: true }, { label: 'ต้นไม้ (~ต้น)', num: true },
-    { label: 'ลดร้อน (°C)', num: true }, { label: 'รัศมี L (ม.)', num: true }, { label: 'ประชากรรัศมี', num: true }, { label: 'คาร์บอน (tCO₂e/ปี)', num: true }
-  ], st.map(s => [
-    `<b>#${s.rank}</b>`, s.cell_id, fmt(s.lat, 4), fmt(s.lon, 4), s.typology_th,
-    fmt(s.plantable_rai, 1), fmtInt(s.trees), `-${fmt(s.local_cool_c, 2)}`, fmtInt(s.decay_m), fmtInt(s.pop), `<b>${fmt(s.carbon_yr, 1)}</b>`
-  ]));
+async function runLiveModuleE() {
+  const btn = document.getElementById('v3RunBtn');
+  const city = document.getElementById('v3City').value;
+  const k = Number(document.getElementById('v3K').value);
+  const lambda = Number(document.getElementById('v3Lam').value);
+  btn.disabled = true; btn.textContent = 'กำลังคำนวณบน Cloudflare Edge...';
+  try {
+    const r = await fetch('/api/optimize-planting', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, k, lambda }),
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
+    renderV3Payload(data);
+  } catch (err) {
+    document.getElementById('v3Latency').textContent = 'API Error: ' + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'คำนวณเครือข่ายสด (Edge API)';
+  }
+}
+
+function downloadV3Csv() {
+  const rows = STATE.lastV3Sites || [];
+  if (!rows.length) return;
+  const hdr = ['rank','cell_id','lat','lon','typology_th','plantable_rai','trees','local_cool_c','decay_m','pop','carbon_yr'];
+  const csv = '\uFEFF' + [hdr.join(','), ...rows.map(r => hdr.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `optimal_planting_plan_K${rows.length}.csv`;
+  a.click();
 }
 
 /* ---------- VIEW 04: MODULE F FOREST ---------- */
@@ -631,6 +756,57 @@ function drawV4() {
     `<span class="badge-crit">${fmt(a.risk, 1)}</span>`, fmt(a.dndvi_wet, 3), (a.dlst>=0?'+':'')+fmt(a.dlst, 2),
     a.burn, a.driver
   ]));
+
+  const hotSel = document.getElementById('v4HotPick');
+  if (hotSel.options.length === 0) {
+    mf.top_40_alerts.forEach((a, i) => {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = `${a.cell_id} — จ.${a.province_th} | ${a.complex} | Risk ${a.risk.toFixed(1)}`;
+      hotSel.appendChild(o);
+    });
+  }
+}
+
+async function runLiveForestVerify() {
+  const btn = document.getElementById('v4VerifyBtn');
+  const out = document.getElementById('v4VerifyOut');
+  const idx = Number(document.getElementById('v4HotPick').value || 0);
+  const season = document.getElementById('v4Season').value;
+  const a = STATE.modF.top_40_alerts[idx];
+  if (!a) return;
+  btn.disabled = true; btn.textContent = 'กำลังค้นหา Sentinel-2 STAC สด...';
+  out.innerHTML = `กำลังเชื่อม Cloudflare Edge → Element84 STAC จับคู่ภาพฤดูกาลเดียวกัน ณ จ.${a.province_th} (${a.lat}, ${a.lon})...`;
+  try {
+    const r = await fetch(`/api/verify-forest-live?lat=${a.lat}&lon=${a.lon}&season=${encodeURIComponent(season)}`);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'ไม่พบภาพ');
+    const p0 = d.pairs[0];
+    const extraPairs = d.pairs.map((pr, k) => `คู่ #${k+1}: <b>${pr.baseline.date}</b> ↔ <b>${pr.recent.date}</b> (ต่างกัน ${pr.doy_gap_days} วัน, เมฆ ${pr.baseline.cloud_pct}%/${pr.recent.cloud_pct}%)`).join(' &nbsp;•&nbsp; ');
+    out.innerHTML = `
+      <div class="card-muted" style="margin:8px 0;">
+        <span class="badge-ok">Same-Season Match</span> <strong>${d.matched_season_label}</strong> &nbsp;•&nbsp;
+        ความต่างวันในรอบปีเฉลี่ย (|ΔDOY|): <strong>${d.mean_doy_gap_days} วัน</strong> &nbsp;•&nbsp;
+        Edge API: <code>${d.elapsed_ms} ms</code><br />
+        <span style="font-size:0.78rem;color:var(--muted);">${extraPairs}</span>
+      </div>
+      <div class="sat-pair-grid">
+        <div class="sat-card">
+          <div class="eyebrow">BEFORE • BASELINE (${p0.baseline.date})</div>
+          ${p0.baseline.thumbnail ? `<a href="${p0.baseline.thumbnail}" target="_blank" rel="noopener"><img src="${p0.baseline.thumbnail}" alt="Baseline Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
+          <div class="sat-meta">Scene: ${p0.baseline.id}<br/>Cloud: ${p0.baseline.cloud_pct}% | ${p0.baseline.platform} | ${p0.baseline.mgrs}</div>
+        </div>
+        <div class="sat-card">
+          <div class="eyebrow" style="color:var(--heat);">AFTER • RECENT (${p0.recent.date})</div>
+          ${p0.recent.thumbnail ? `<a href="${p0.recent.thumbnail}" target="_blank" rel="noopener"><img src="${p0.recent.thumbnail}" alt="Recent Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
+          <div class="sat-meta">Scene: ${p0.recent.id}<br/>Cloud: ${p0.recent.cloud_pct}% | ${p0.recent.platform} | ${p0.recent.mgrs}</div>
+        </div>
+      </div>`;
+  } catch (err) {
+    out.innerHTML = `<span style="color:var(--heat);">เกิดข้อผิดพลาด: ${err.message}</span>`;
+  } finally {
+    btn.disabled = false; btn.textContent = 'ดึงภาพ Sentinel-2 สด (Same-Season Match)';
+  }
 }
 
 function updateV4Map() {
@@ -728,8 +904,22 @@ async function init() {
     document.getElementById('v1Search').addEventListener('input', updateV1MapAndTable);
     document.getElementById('v2City').addEventListener('change', drawV2);
     document.getElementById('v2Layer').addEventListener('change', drawV2);
+    document.getElementById('v3K').addEventListener('input', e => { document.getElementById('v3KVal').textContent = e.target.value; });
+    document.getElementById('v3Lam').addEventListener('input', e => { document.getElementById('v3LamVal').textContent = Number(e.target.value).toFixed(2); });
+    document.getElementById('v3RunBtn').addEventListener('click', runLiveModuleE);
+    document.getElementById('v3CsvBtn').addEventListener('click', downloadV3Csv);
     document.getElementById('v4Region').addEventListener('change', updateV4Map);
     document.getElementById('v4Tier').addEventListener('change', updateV4Map);
+    document.getElementById('v4VerifyBtn').addEventListener('click', runLiveForestVerify);
+
+    // Check Cloudflare Edge Backend live status
+    fetch('/api/health').then(r => r.json()).then(d => {
+      const b = document.getElementById('apiStatusBadge');
+      if (d && d.status === 'ok') { b.classList.add('live'); b.innerHTML = '<span class="api-dot"></span>Cloudflare Edge API Live'; }
+    }).catch(() => {
+      const b = document.getElementById('apiStatusBadge');
+      b.innerHTML = '<span class="api-dot"></span>Static Mode (No Edge API)';
+    });
 
     showView('v1');
   } catch (err) {

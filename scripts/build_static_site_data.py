@@ -99,6 +99,11 @@ def main() -> None:
 
     def _pack_500m(df: pd.DataFrame) -> list:
         geei_col = "geei_score" if "geei_score" in df.columns else "veg_geei_score"
+        def _val(r, col, default=0.0):
+            v = getattr(r, col, default)
+            return default if pd.isna(v) else float(v)
+        # [0:id, 1:lat, 2:lon, 3:lst, 4:geei, 5:sim_cool, 6:prio, 7:pop, 8:cand,
+        #  9:tree, 10:built, 11:crop, 12:grass, 13:water, 14:ndmi, 15:uhi]
         return [
             [
                 str(r.cell_id),
@@ -110,6 +115,13 @@ def main() -> None:
                 round(float(r.investment_priority_score), 1),
                 int(r.pop_within_500m),
                 1 if bool(r.is_candidate_underutilized) else 0,
+                round(_val(r, "core_tree_canopy_pct"), 1),
+                round(_val(r, "core_built_pct"), 1),
+                round(_val(r, "core_crop_pct"), 1),
+                round(_val(r, "core_grass_bare_pct"), 1),
+                round(_val(r, "core_water_pct"), 1),
+                round(_val(r, "ndmi_mean", 0.05), 3),
+                round(_val(r, "uhi_intensity_c", 1.0), 2),
             ]
             for r in df.itertuples(index=False)
         ]
