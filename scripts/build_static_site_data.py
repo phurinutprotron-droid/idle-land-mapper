@@ -7,6 +7,7 @@ Copies all 7 publication-grade 300-DPI figures into `site/figures/`.
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -19,8 +20,25 @@ DATA_OUT = SITE_DIR / "data"
 FIG_OUT = SITE_DIR / "figures"
 
 
+def _sanitize(obj: object) -> object:
+    """Recursively convert NaN/Inf floats to None so strict RFC 8259 JSON.parse never fails."""
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, (np.floating,)):
+        v = float(obj)
+        return None if (math.isnan(v) or math.isinf(v)) else v
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize(v) for v in obj]
+    return obj
+
+
 def _dump(path: Path, obj: object) -> float:
-    txt = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    clean = _sanitize(obj)
+    txt = json.dumps(clean, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     path.write_text(txt, encoding="utf-8")
     return len(txt.encode("utf-8")) / 1024.0
 

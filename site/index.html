@@ -447,8 +447,8 @@ const STATE = { nat: null, c500: null, modE: null, modF: null, exp: null, render
 const FONT = 'IBM Plex Sans Thai, sans-serif';
 const PINE = '#1B4332', HEAT = '#B84A27', SLATE = '#2E5266', INK = '#18181B';
 
-function fmt(n, d = 1) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-function fmtInt(n) { return Math.round(Number(n)).toLocaleString('en-US'); }
+function fmt(n, d = 1) { return (n == null || !Number.isFinite(Number(n))) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtInt(n) { return (n == null || !Number.isFinite(Number(n))) ? '—' : Math.round(Number(n)).toLocaleString('en-US'); }
 
 function setKpis(elId, items) {
   document.getElementById(elId).innerHTML = items.map(k => `
@@ -753,7 +753,7 @@ function drawV4() {
     { label: 'เดือนเผา', num: true }, { label: 'สัญญาณตรวจพบ' }
   ], mf.top_40_alerts.map(a => [
     a.cell_id, `<b>${a.province_th}</b>`, a.complex,
-    `<span class="badge-crit">${fmt(a.risk, 1)}</span>`, fmt(a.dndvi_wet, 3), (a.dlst>=0?'+':'')+fmt(a.dlst, 2),
+    `<span class="badge-crit">${fmt(a.risk, 1)}</span>`, fmt(a.dndvi_wet, 3), (a.dlst == null ? '—' : ((a.dlst>=0?'+':'')+fmt(a.dlst, 2))),
     a.burn, a.driver
   ]));
 
@@ -823,7 +823,7 @@ function updateV4Map() {
       color: pts.map(p => p[6]), colorscale: 'YlOrRd', cmin: 0, cmax: 85,
       colorbar: { title: 'Risk', thickness: 12, len: 0.78 }
     },
-    text: pts.map(p => `<b>${p[0]} — จ.${p[1]}</b><br>${p[3]}<br>Risk: <b>${p[6]}</b> | ΔNDVI ฝน: ${p[7]} | ΔLST: ${p[8]}°C<br>เผา ${p[9]} เดือน, ไฟ ${p[10]} จุด | ${p[12]}`),
+    text: pts.map(p => `<b>${p[0]} — จ.${p[1]}</b><br>${p[3]}<br>Risk: <b>${p[6]}</b> | ΔNDVI ฝน: ${fmt(p[7], 3)} | ΔLST: ${p[8] == null ? '—' : fmt(p[8], 2)}°C<br>เผา ${p[9]} เดือน, ไฟ ${p[10]} จุด | ${p[12]}`),
     hoverinfo: 'text',
   }], {
     map: { style: 'carto-positron', center: { lat: pts.length ? pts.reduce((a,b)=>a+b[4],0)/pts.length : 15.2, lon: pts.length ? pts.reduce((a,b)=>a+b[5],0)/pts.length : 100.6 }, zoom: regVal === 'ALL' ? 5.0 : 6.2 },
@@ -886,14 +886,29 @@ function showView(vid) {
   }
 }
 
+async function fetchJsonStrict(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} returned HTTP ${r.status}`);
+  return r.json();
+}
+
 async function init() {
+  // Check Cloudflare Edge Backend live status independently
+  fetch('/api/health').then(r => r.json()).then(d => {
+    const b = document.getElementById('apiStatusBadge');
+    if (d && d.status === 'ok') { b.classList.add('live'); b.innerHTML = '<span class="api-dot"></span>Cloudflare Edge API Live'; }
+  }).catch(() => {
+    const b = document.getElementById('apiStatusBadge');
+    b.innerHTML = '<span class="api-dot"></span>Static Mode (No Edge API)';
+  });
+
   try {
     const [nat, c500, modE, modF, exp] = await Promise.all([
-      fetch('data/national.json').then(r => r.json()),
-      fetch('data/cities_500m.json').then(r => r.json()),
-      fetch('data/planting_module_e.json').then(r => r.json()),
-      fetch('data/forest_module_f.json').then(r => r.json()),
-      fetch('data/experiments.json').then(r => r.json()),
+      fetchJsonStrict('data/national.json'),
+      fetchJsonStrict('data/cities_500m.json'),
+      fetchJsonStrict('data/planting_module_e.json'),
+      fetchJsonStrict('data/forest_module_f.json'),
+      fetchJsonStrict('data/experiments.json'),
     ]);
     Object.assign(STATE, { nat, c500, modE, modF, exp });
     document.getElementById('loadingMsg').style.display = 'none';
@@ -911,15 +926,6 @@ async function init() {
     document.getElementById('v4Region').addEventListener('change', updateV4Map);
     document.getElementById('v4Tier').addEventListener('change', updateV4Map);
     document.getElementById('v4VerifyBtn').addEventListener('click', runLiveForestVerify);
-
-    // Check Cloudflare Edge Backend live status
-    fetch('/api/health').then(r => r.json()).then(d => {
-      const b = document.getElementById('apiStatusBadge');
-      if (d && d.status === 'ok') { b.classList.add('live'); b.innerHTML = '<span class="api-dot"></span>Cloudflare Edge API Live'; }
-    }).catch(() => {
-      const b = document.getElementById('apiStatusBadge');
-      b.innerHTML = '<span class="api-dot"></span>Static Mode (No Edge API)';
-    });
 
     showView('v1');
   } catch (err) {
