@@ -103,13 +103,13 @@ Conventional heat-mapping heuristics fail in practice because they recommend unp
 
 ![Figure 6: Module E Cooling Spillover, 5-Strategy Benchmark & Pareto Frontier](figures/fig06_module_e_submodular_optimizer.png)
 
-| Strategy (Eastern BKK 500m, K=25) | Plantable (%) | Cooled Cells | Cooled Pop. | Spillover Impact | Carbon (tCO₂e/yr) |
+| Strategy (Eastern BKK 500m, K=25) | Phys. Suitable (%) | Cooled Cells | Cooled Pop. (Non-Overlap) | Spillover Impact | Carbon (tCO₂e/yr) |
 | --- | --- | --- | --- | --- | --- |
-| Module E: Submodular Spatial Optimizer (Proposed) | 100% | 764 | 2,359,711 | 9,556,710 | 1,159.2 |
-| Naive Top-K Independent (No Overlap Penalty) | 100% | 238 | 563,622 | 5,309,270 | 1,538.1 |
-| Highest-LST First (No Plantability Check) | 72% | 249 | 470,408 | 4,030,006 | 630.2 |
-| Lowest-NDVI First (No Plantability Check) | 48% | 213 | 328,669 | 2,752,266 | 402.1 |
-| Random Plantable Sites (30-seed mean) | 100% | 629 | 1,472,995 | 2,177,197 | 672.1 |
+| Module E: Submodular Spatial Optimizer (Proposed) | 100% | 764 | 751,116 | 3,041,968 | 1,159.2 |
+| Naive Top-K Independent (No Overlap Penalty) | 100% | 238 | 179,404 | 1,689,962 | 1,538.1 |
+| Highest-LST First (No Plantability Check) | 72% | 249 | 149,734 | 1,282,758 | 630.2 |
+| Lowest-NDVI First (No Plantability Check) | 48% | 213 | 104,617 | 876,048 | 402.1 |
+| Random Plantable Sites (30-seed mean) | 100% | 629 | 468,869 | 693,022 | 672.1 |
 
 ### 5. Discussion, Honest Negative Findings & Policy Relevance
 ![Figure 5: Multi-Scale Spatial Generalization and Cloud SAR Resilience](figures/fig05_spatial_cv_and_sar_resilience.png)

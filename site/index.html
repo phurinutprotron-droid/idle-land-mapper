@@ -378,14 +378,14 @@
         <h3 id="v3TblTitle">รายการพิกัดแนะนำ (ผ่านเกณฑ์ความเหมาะสมทางกายภาพจากดาวเทียม 100%)</h3>
         <div class="tbl-wrap"><table id="v3SitesTable"></table></div>
       </div>
-      <div class="card-muted">
+    <div class="card-muted">
         <strong>ข้อจำกัดสำคัญทางวิชาการและสูตรคณิตศาสตร์ของ Module E:</strong>
-        เกณฑ์ <em>"ผ่านเกณฑ์ความเหมาะสมทางกายภาพจากดาวเทียม 100%"</em> คัดกรองเฉพาะสิ่งปกคลุมดินจาก ESA WorldCover 10 ม. (ไม่ใช่แหล่งน้ำ ≥35%, ไม่ใช่ป่าเดิม ≥60%, ไม่ใช่พื้นที่ทึบ ≥92%, ความชัน ≤20°)
+        เกณฑ์ <em>"ผ่านเกณฑ์ความเหมาะสมทางกายภาพจากดาวเทียม 100%"</em> คัดกรองเฉพาะสิ่งปกคลุมดินจาก ESA WorldCover 10 ม. และความชันจริงจาก Copernicus DEM GLO-30 (ไม่ใช่แหล่งน้ำ ≥35%, ไม่ใช่ป่าเดิม ≥60%, ไม่ใช่พื้นที่ทึบ ≥92%, ความชัน ≤20°)
         <strong>ยังไม่รวมการตรวจสอบกรรมสิทธิ์ที่ดิน ข้อบัญญัติผังเมือง การเข้าถึงพื้นที่ และสภาพดินภาคสนาม</strong>
-        ส่วนตัวเลขประชากรในรัศมีความเย็นคำนวณแบบ<strong>ไม่นับซ้ำพื้นที่กริด</strong> (แปลงจากรัศมีวงกลม 500 ม. เป็นพื้นที่ช่อง 500×500 ม. ด้วยการหาร <code>π</code>) เพื่อป้องกันการนับซ้ำเชิงพื้นที่
+        ส่วนตัวเลขประชากรในรัศมีความเย็นคำนวณแบบ<strong>ไม่นับซ้ำพื้นที่กริด (0.25 ตร.กม./ช่อง)</strong> โดยกรุงเทพฯ ใช้ <code>local_pop_density_km2 × 0.25</code> และจังหวัดอื่นใช้ค่าประชากรช่อง 0.25 ตร.กม. จาก <code>grid_500m_engine</code> โดยตรง
         <div class="formula-box">
           1. Plantable Area:  A_plant(i) = A_cell × clip(0.85·Grass + 0.25·Crop_fringe + 0.08·Built_&lt;85%) × I(Water&lt;35% ∧ Tree&lt;60% ∧ Slope≤20°)<br />
-          2. Non-Overlap Pop: Pop_cell(j) = Pop_within_500m(j) / π   [0.25 km² cell vs 0.7854 km² 500m-radius circle]<br />
+          2. Non-Overlap Pop: Pop_cell(j) = Density(j) × 0.25 km²   [non-overlapping 500×500 m square cell population]<br />
           3. Cooling Plume:   ΔT(i→j) = ΔT_0(i) · η_plant(i) · exp(-d_ij / L_i)   [Doick, Peace &amp; Hutchings 2014, DOI: 10.1016/j.scitotenv.2014.06.048]<br />
           4. Carbon Co-Benefit: ΔC_i = 0.85 · A_plant(i) · s_i · r_CO2(type)  [3.5–13.0 tCO2e/ha/yr, IPCC AFOLU / TGO T-VER-S-TOOL-01-01]<br />
           5. Submodular Network: max_{|S|=K} F(S) = (1-λ)·CoolNet(S) + λ·ΣΔC_i   [(1-1/e) ≈ 63.2% bound, Nemhauser et al. 1978, DOI: 10.1007/BF01588971]
@@ -853,7 +853,7 @@ async function runLiveForestVerify() {
   out.innerHTML = `กำลังโหลดแผนที่เปรียบเทียบรายพิกเซล Sentinel-2 L2A (ΔNDVI + USGS dNBR) และจับคู่ภาพสด ณ จ.${a.province_th} (${a.lat}, ${a.lon})...`;
   try {
     const [packRes, liveRes] = await Promise.allSettled([
-      fetch(`data/forest_hotspots/${encodeURIComponent(a.cell_id)}.json`).then(r => (r.ok ? r.json() : null)),
+      fetch(`data/forest_hotspots/${encodeURIComponent(a.cell_id)}.json?v=${DATA_VER}`).then(r => (r.ok ? r.json() : null)),
       fetch(`/api/verify-forest-live?lat=${a.lat}&lon=${a.lon}&season=${encodeURIComponent(season)}`).then(r => r.json()),
     ]);
     const pack = packRes.status === 'fulfilled' ? packRes.value : null;
@@ -1103,8 +1103,11 @@ function showView(vid) {
   }
 }
 
+const DATA_VER = '6.0.6';
+
 async function fetchJsonStrict(url) {
-  const r = await fetch(url);
+  const sep = url.includes('?') ? '&' : '?';
+  const r = await fetch(`${url}${sep}v=${DATA_VER}`, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${url} returned HTTP ${r.status}`);
   return r.json();
 }

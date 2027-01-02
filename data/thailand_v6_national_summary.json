@@ -43,64 +43,46 @@
   },
   "region_metrics": {
     "กรุงเทพฯ และปริมณฑล": {
-      "n_cells": 304,
-      "area_km2": 7600,
-      "mae_c": 1.071,
-      "rmse_c": 1.371,
-      "r2": 0.4405,
-      "mean_lst_c": 34.39,
-      "mean_dry_lst_c": 35.27,
-      "mean_uhi_c": 1.05
+      "n_cells": 297,
+      "mae_c": 1.078,
+      "r2": 0.4819,
+      "mean_dry_lst_c": 35.03,
+      "tier1_cells": 193
     },
     "ภาคกลาง": {
-      "n_cells": 5097,
-      "area_km2": 127425,
-      "mae_c": 0.84,
-      "rmse_c": 1.082,
-      "r2": 0.9041,
-      "mean_lst_c": 31.52,
-      "mean_dry_lst_c": 34.34,
-      "mean_uhi_c": 3.22
+      "n_cells": 4996,
+      "mae_c": 0.833,
+      "r2": 0.8952,
+      "mean_dry_lst_c": 34.67,
+      "tier1_cells": 1584
     },
     "ภาคตะวันออก": {
-      "n_cells": 1444,
-      "area_km2": 36100,
-      "mae_c": 0.943,
-      "rmse_c": 1.247,
-      "r2": 0.7024,
-      "mean_lst_c": 30.69,
-      "mean_dry_lst_c": 32.22,
-      "mean_uhi_c": 0.9
-    },
-    "ภาคเหนือ": {
-      "n_cells": 4695,
-      "area_km2": 117375,
-      "mae_c": 0.718,
-      "rmse_c": 0.91,
-      "r2": 0.8811,
-      "mean_lst_c": 29.73,
-      "mean_dry_lst_c": 32.8,
-      "mean_uhi_c": 0.71
+      "n_cells": 1315,
+      "mae_c": 0.959,
+      "r2": 0.6687,
+      "mean_dry_lst_c": 32.32,
+      "tier1_cells": 108
     },
     "ภาคตะวันออกเฉียงเหนือ": {
-      "n_cells": 6726,
-      "area_km2": 168150,
-      "mae_c": 0.7,
-      "rmse_c": 0.904,
-      "r2": 0.7769,
-      "mean_lst_c": 32.86,
-      "mean_dry_lst_c": 36.57,
-      "mean_uhi_c": 1.35
+      "n_cells": 6967,
+      "mae_c": 0.707,
+      "r2": 0.8136,
+      "mean_dry_lst_c": 36.35,
+      "tier1_cells": 1128
+    },
+    "ภาคเหนือ": {
+      "n_cells": 4715,
+      "mae_c": 0.72,
+      "r2": 0.8826,
+      "mean_dry_lst_c": 32.57,
+      "tier1_cells": 163
     },
     "ภาคใต้": {
-      "n_cells": 2935,
-      "area_km2": 73375,
-      "mae_c": 0.826,
-      "rmse_c": 1.064,
-      "r2": 0.6964,
-      "mean_lst_c": 28.42,
-      "mean_dry_lst_c": 29.05,
-      "mean_uhi_c": 0.2
+      "n_cells": 2911,
+      "mae_c": 0.828,
+      "r2": 0.697,
+      "mean_dry_lst_c": 29.04,
+      "tier1_cells": 26
     }
   },
   "top_10_priority_provinces": [
@@ -248,5 +230,6 @@
       "NASA MODIS Terra/Aqua Vegetation Indices 16-Day 500 m — modis-13A1-061 (2024–2025)",
       "Copernicus DEM GLO-90 (European Space Agency / Microsoft Planetary Computer)"
     ]
-  }
+  },
+  "province_assignment_method": "Official geoBoundaries Thailand ADM1 77-Province Polygon Spatial Join (Public Domain)"
 }

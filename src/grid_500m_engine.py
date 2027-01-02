@@ -305,15 +305,20 @@ def run_province_500m_scan(
         raise RuntimeError(f"ไม่พบภาพ Landsat 8/9 ปลอดเมฆสำหรับ {province_th} ในช่วงปี 2024–2026")
     lst_mean = np.nanmean(np.stack(l8_res, axis=0), axis=0)
 
-    # Copernicus DEM GLO-30
+    # Copernicus DEM GLO-30 (Elevation + 30m-derived terrain slope_deg)
     dem_items = list(pc_client.search(collections=["cop-dem-glo-30"], bbox=list(bbox), max_items=4).items())
     elev_2d = np.full((nrows, ncols), np.nan, dtype=np.float32)
+    slope_2d = np.full((nrows, ncols), 1.0, dtype=np.float32)
     for dit in dem_items:
         try:
             tmp_e = _reproject_band(dit.assets["data"].href, dst_transform, utm_crs, nrows, ncols, Resampling.average, np.nan)
             elev_2d = np.where(np.isnan(elev_2d), tmp_e, elev_2d)
         except Exception:
             continue
+    if np.isfinite(elev_2d).any():
+        filled_e = np.where(np.isfinite(elev_2d), elev_2d, float(np.nanmedian(elev_2d)))
+        gy, gx = np.gradient(filled_e, 500.0)
+        slope_2d = np.degrees(np.arctan(np.hypot(gx, gy))).astype(np.float32)
 
     # Flatten to DataFrame
     slug_short = _slugify(info["province_en"])[:4].upper()
@@ -344,6 +349,7 @@ def run_province_500m_scan(
                     "ndmi_mean": round(float(ndmi_mean[r, c]), 4) if np.isfinite(ndmi_mean[r, c]) else np.nan,
                     "veg_persistence_ratio": round(float(veg_persist[r, c]), 3) if np.isfinite(veg_persist[r, c]) else np.nan,
                     "elevation_m": round(float(elev_2d[r, c]), 1) if np.isfinite(elev_2d[r, c]) else 0.0,
+                    "slope_deg": round(float(slope_2d[r, c]), 2) if np.isfinite(slope_2d[r, c]) else 1.0,
                     "lst_mean_c": round(float(lst_mean[r, c]), 2),
                 }
             )

@@ -137,33 +137,38 @@ def main() -> None:
         ndvi_a = _col_arr(["ndvi_mean"], 0.35)
         sim_a = _col_arr(["sim_delta_lst_urban_park_c", "sim_delta_lst_park_c"], 0.5)
         lst_a = _col_arr(["lst_mean_c"], 35.0)
-        pop_a = _col_arr(["pop_within_500m"], 250.0)
+        # Non-overlapping 500x500 m cell population (0.25 km²):
+        # Eastern Bangkok uses local_pop_density_km2 * 0.25; provincial grids already store 0.25 km² pop.
+        if "local_pop_density_km2" in df.columns:
+            pop_a = _col_arr(["local_pop_density_km2"], 318.3) * 0.25
+        else:
+            pop_a = _col_arr(["pop_within_500m"], 250.0)
 
-        # [0:id, 1:lat, 2:lon, 3:lst, 4:geei, 5:sim_cool, 6:prio, 7:pop_within_500m, 8:cand,
+        # [0:id, 1:lat, 2:lon, 3:lst, 4:geei, 5:sim_cool, 6:prio, 7:cell_pop_500m, 8:cand,
         #  9:tree, 10:built, 11:crop, 12:grass, 13:water, 14:ndmi, 15:uhi,
         #  16:surr_built, 17:slope, 18:ndvi]
         rows = []
         for idx, r in enumerate(df.itertuples(index=False)):
             rows.append([
                 str(r.cell_id),
-                round(float(r.lat), 6),
-                round(float(r.lon), 6),
-                round(float(lst_a[idx]), 4),
+                float(r.lat),
+                float(r.lon),
+                float(lst_a[idx]),
                 round(float(getattr(r, geei_col)), 2),
-                round(float(sim_a[idx]), 4),
+                float(sim_a[idx]),
                 round(float(r.investment_priority_score), 1),
-                round(float(pop_a[idx]), 2),
+                round(float(pop_a[idx]), 4),
                 1 if bool(r.is_candidate_underutilized) else 0,
-                round(float(tree_a[idx]), 4),
-                round(float(built_a[idx]), 4),
-                round(float(crop_a[idx]), 4),
-                round(float(grass_a[idx]), 4),
-                round(float(water_a[idx]), 4),
-                round(float(ndmi_a[idx]), 5),
-                round(float(uhi_a[idx]), 4),
-                round(float(surr_a[idx]), 4),
-                round(float(slope_a[idx]), 4),
-                round(float(ndvi_a[idx]), 5),
+                float(tree_a[idx]),
+                float(built_a[idx]),
+                float(crop_a[idx]),
+                float(grass_a[idx]),
+                float(water_a[idx]),
+                float(ndmi_a[idx]),
+                float(uhi_a[idx]),
+                float(surr_a[idx]),
+                float(slope_a[idx]),
+                float(ndvi_a[idx]),
             ])
         return rows
 

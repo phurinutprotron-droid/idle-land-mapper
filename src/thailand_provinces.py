@@ -7,10 +7,14 @@ boxes for on-demand city/province-scale Sentinel-2 + Landsat scanning.
 
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
+from matplotlib.path import Path as MplPath
 
 # (province_en, province_th, region_th, lat, lon, pop_density_km2)
 # Population densities are approximate provincial averages (persons/km², DOPA/NSO 2024).
@@ -119,22 +123,97 @@ REGIONS_ORDER: List[str] = [
 ]
 
 
+GEOJSON_ADM1_PATH = Path(__file__).resolve().parent.parent / "data" / "thailand_provinces_adm1.geojson"
+
+_ADM1_NAME_ALIASES = {
+    "bangkokmetropolis": "bangkok",
+}
+
+
+def _norm_prov_key(name: str) -> str:
+    k = name.strip().lower().replace(" ", "").replace("-", "")
+    return _ADM1_NAME_ALIASES.get(k, k)
+
+
+@lru_cache(maxsize=1)
+def _load_adm1_polygons() -> List[Tuple[int, Tuple[float, float, float, float], MplPath, List[MplPath]]]:
+    """Load official geoBoundaries Thailand ADM1 77-province polygons for exact Spatial Join."""
+    if not GEOJSON_ADM1_PATH.exists():
+        return []
+    gj = json.loads(GEOJSON_ADM1_PATH.read_text(encoding="utf-8"))
+    key_to_idx = {_norm_prov_key(row["province_en"]): int(i) for i, row in PROVINCES_DF.iterrows()}
+    polys: List[Tuple[int, Tuple[float, float, float, float], MplPath, List[MplPath]]] = []
+
+    for feat in gj.get("features", []):
+        sname = feat.get("properties", {}).get("shapeName", "")
+        p_idx = key_to_idx.get(_norm_prov_key(sname))
+        if p_idx is None:
+            continue
+        geom = feat.get("geometry", {})
+        gtype = geom.get("type")
+        raw_polys = [geom["coordinates"]] if gtype == "Polygon" else (geom.get("coordinates", []) if gtype == "MultiPolygon" else [])
+        for rings in raw_polys:
+            if not rings or len(rings[0]) < 3:
+                continue
+            ext = np.asarray(rings[0], dtype=np.float64)
+            bbox = (float(ext[:, 0].min()), float(ext[:, 1].min()), float(ext[:, 0].max()), float(ext[:, 1].max()))
+            ext_path = MplPath(ext)
+            holes = [MplPath(np.asarray(h, dtype=np.float64)) for h in rings[1:] if len(h) >= 3]
+            polys.append((p_idx, bbox, ext_path, holes))
+    return polys
+
+
 def assign_province_and_region(
     lats: np.ndarray, lons: np.ndarray
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Assign each (lat, lon) point to its nearest Thai province (all 77 provinces).
+    """Assign each (lat, lon) point to its Thai province using exact ADM1 Polygon Spatial Join.
+
+    Uses official geoBoundaries Thailand ADM1 77-province GeoJSON polygons (Public Domain)
+    with bounding-box pre-filtering and hole-ring exclusion. Only coastal/border points falling
+    strictly outside simplified coastline polygons fall back to nearest provincial centroid.
 
     Returns (province_th, province_en, region_th, base_pop_density_km2).
     """
-    p_lats = PROVINCES_DF["lat"].to_numpy(dtype=np.float64)[None, :]
-    p_lons = PROVINCES_DF["lon"].to_numpy(dtype=np.float64)[None, :]
-    lat_arr = np.asarray(lats, dtype=np.float64)[:, None]
-    lon_arr = np.asarray(lons, dtype=np.float64)[:, None]
+    lat_1d = np.asarray(lats, dtype=np.float64).ravel()
+    lon_1d = np.asarray(lons, dtype=np.float64).ravel()
+    n = len(lat_1d)
+    idx = np.full(n, -1, dtype=np.int32)
 
-    # Cos-latitude adjusted Euclidean distance in degrees
-    cos_lat = np.cos(np.deg2rad(lat_arr))
-    d2 = (lat_arr - p_lats) ** 2 + ((lon_arr - p_lons) * cos_lat) ** 2
-    idx = np.argmin(d2, axis=1)
+    polys = _load_adm1_polygons()
+    if polys:
+        pts_xy = np.column_stack([lon_1d, lat_1d])
+        for p_idx, (xmin, ymin, xmax, ymax), ext_path, holes in polys:
+            cand = np.where(
+                (idx < 0)
+                & (lon_1d >= xmin)
+                & (lon_1d <= xmax)
+                & (lat_1d >= ymin)
+                & (lat_1d <= ymax)
+            )[0]
+            if cand.size == 0:
+                continue
+            inside = ext_path.contains_points(pts_xy[cand])
+            if holes and inside.any():
+                sub_pts = pts_xy[cand[inside]]
+                in_hole = np.zeros(len(sub_pts), dtype=bool)
+                for hp in holes:
+                    in_hole |= hp.contains_points(sub_pts)
+                inside_idx = cand[inside][~in_hole]
+            else:
+                inside_idx = cand[inside]
+            if inside_idx.size > 0:
+                idx[inside_idx] = p_idx
+
+    # Fallback ONLY for residual coastal/border pixels outside simplified ADM1 coastline
+    miss = np.where(idx < 0)[0]
+    if miss.size > 0:
+        p_lats = PROVINCES_DF["lat"].to_numpy(dtype=np.float64)[None, :]
+        p_lons = PROVINCES_DF["lon"].to_numpy(dtype=np.float64)[None, :]
+        la = lat_1d[miss, None]
+        lo = lon_1d[miss, None]
+        cos_lat = np.cos(np.deg2rad(la))
+        d2 = (la - p_lats) ** 2 + ((lo - p_lons) * cos_lat) ** 2
+        idx[miss] = np.argmin(d2, axis=1)
 
     return (
         PROVINCES_DF["province_th"].to_numpy()[idx],
