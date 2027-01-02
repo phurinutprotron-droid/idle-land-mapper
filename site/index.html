@@ -606,7 +606,7 @@ function drawV2() {
     { label: `กริด 500×500 ม. (${c.name_th})`, val: `${fmtInt(c.n_cells)} ช่อง`, sub: `${fmt(c.area_km2, 1)} ตร.กม. • ${c.utm}` },
     { label: 'ความแม่นยำอุณหภูมิ (Spatial CV)', val: `MAE ${c.mae_c.toFixed(2)} °C`, sub: `R² = ${c.r2.toFixed(3)}` },
     { label: 'Non-Circular Veg-GEEI vs LST', val: `ρ = ${c.geei_rho.toFixed(3)}`, sub: 'สหสัมพันธ์เชิงลบยืนยันความเที่ยงตรง' },
-    { label: 'ช่องศักยภาพฟื้นฟู', val: `${fmtInt(cells.filter(x => x[8] === 1).length)} ช่อง`, sub: c.gain_random_pct ? `Top 20% ดีกว่าสุ่ม +${c.gain_random_pct}%` : 'Sentinel-2 + Landsat + WorldCover' },
+    { label: 'ช่องศักยภาพฟื้นฟู', val: `${fmtInt(cells.filter(x => x[8] === 1).length)} ช่อง`, sub: `ความครอบคลุม Sentinel-2: ${c.optical_coverage_pct != null ? c.optical_coverage_pct.toFixed(1) + '%' : '100%'}${c.gain_random_pct ? ` • Top 20% +${c.gain_random_pct}%` : ''}` },
   ]);
 
   const lMeta = {
@@ -1103,7 +1103,7 @@ function showView(vid) {
   }
 }
 
-const DATA_VER = '6.0.6';
+const DATA_VER = '6.0.7';
 
 async function fetchJsonStrict(url) {
   const sep = url.includes('?') ? '&' : '?';

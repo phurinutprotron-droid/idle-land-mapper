@@ -78,17 +78,17 @@ def main() -> None:
                 diffs = []
                 if py_ids != js["ids"]:
                     diffs.append("ids")
-                if abs(s["total_est_trees"] - js["trees"]) > 0:
+                if s["total_est_trees"] != js["trees"]:
                     diffs.append(f"trees({s['total_est_trees']} vs {js['trees']})")
-                if abs(s["total_plantable_area_ha"] - js["ha"]) > 0.05:
+                if abs(s["total_plantable_area_ha"] - js["ha"]) > 1e-6:
                     diffs.append(f"ha({s['total_plantable_area_ha']} vs {js['ha']})")
-                if abs(op["total_cooled_residents"] - js["pop"]) > 1:
+                if op["total_cooled_residents"] != js["pop"]:
                     diffs.append(f"pop({op['total_cooled_residents']} vs {js['pop']})")
-                if abs(op["total_carbon_tco2_yr"] - js["carb"]) > 0.15:
+                if abs(op["total_carbon_tco2_yr"] - js["carb"]) > 1e-6:
                     diffs.append(f"carb({op['total_carbon_tco2_yr']} vs {js['carb']})")
-                if abs(g["cooling_vs_highest_lst_pct"] - js["gain_lst"]) > 0.15:
+                if abs(g["cooling_vs_highest_lst_pct"] - js["gain_lst"]) > 1e-6:
                     diffs.append(f"gain_lst({g['cooling_vs_highest_lst_pct']} vs {js['gain_lst']})")
-                if abs(g["cooling_vs_naive_topk_pct"] - js["gain_naive"]) > 0.15:
+                if abs(g["cooling_vs_naive_topk_pct"] - js["gain_naive"]) > 1e-6:
                     diffs.append(f"gain_naive({g['cooling_vs_naive_topk_pct']} vs {js['gain_naive']})")
                 if diffs:
                     mismatches.append((key, diffs))

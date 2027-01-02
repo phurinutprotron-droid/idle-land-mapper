@@ -184,6 +184,7 @@ def main() -> None:
                 "r2": bkk_sum["external_wall_to_wall_thermal_validation"]["r2"],
                 "geei_rho": bkk_sum["geei_500m_validation"]["external_validity_non_circular_veg_geei"]["vs_mean_lst_spearman_rho"],
                 "gain_random_pct": bkk_sum["prioritization_500m_summary"]["efficiency_gain_vs_random_pct"],
+                "optical_coverage_pct": round(100.0 * float(bkk_df["ndvi_mean"].notna().mean()), 1),
                 "cells": _pack_500m(bkk_df),
             },
             "chiang_mai": {
@@ -195,6 +196,7 @@ def main() -> None:
                 "r2": cm_sum["spatial_cv_r2"],
                 "geei_rho": cm_sum["veg_geei_spearman_rho"],
                 "gain_random_pct": None,
+                "optical_coverage_pct": round(100.0 * float(cm_df["ndvi_mean"].notna().mean()), 1),
                 "cells": _pack_500m(cm_df),
             },
             "khon_kaen": {
@@ -206,6 +208,7 @@ def main() -> None:
                 "r2": kk_sum["spatial_cv_r2"],
                 "geei_rho": kk_sum["veg_geei_spearman_rho"],
                 "gain_random_pct": None,
+                "optical_coverage_pct": round(100.0 * float(kk_df["ndvi_mean"].notna().mean()), 1),
                 "cells": _pack_500m(kk_df),
             },
         },

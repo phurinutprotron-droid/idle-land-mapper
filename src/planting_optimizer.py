@@ -315,7 +315,8 @@ def evaluate_planting_portfolio(
     cooled_mask = net_cooling_c >= 0.10
     total_person_degc_uhi = float(np.sum(net_cooling_c * pop_uhi_w))
     total_person_degc = float(np.sum(net_cooling_c * pop_arr))
-    total_cooled_pop = int(np.sum(pop_arr[cooled_mask]))
+    # Integer-hundredths exact accumulation avoids +-1 float64 summation drift vs JS Edge
+    total_cooled_pop = int(sum(int(round(float(v) * 100)) for v in pop_arr[cooled_mask]) // 100)
     total_cooled_cells = int(np.sum(cooled_mask))
 
     return {

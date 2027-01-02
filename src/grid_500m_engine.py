@@ -194,7 +194,8 @@ def run_province_500m_scan(
 
     surr_built = _smooth3(built_pct)
 
-    # 2. Sentinel-2 L2A (Element84 STAC)
+    # 2. Sentinel-2 L2A (Element84 STAC) — group by MGRS tile + year-month so cities straddling
+    #    tile boundaries (e.g., Chiang Mai 47QMA/47QNA) get ~100% optical coverage!
     _log(f"[2/4] ดึง Sentinel-2 L2A (NDVI/EVI/NDMI/NDBI) สำหรับ {province_th}...")
     e84 = Client.open(E84_STAC_URL)
     s2_items = list(
@@ -203,18 +204,26 @@ def run_province_500m_scan(
             bbox=list(bbox),
             datetime="2024-01-01/2026-12-01",
             query={"eo:cloud_cover": {"lt": 22}},
-            max_items=60,
+            max_items=120,
         ).items()
     )
     s2_items.sort(key=lambda it: it.datetime)
-    by_ym: Dict[str, Any] = {}
+    by_tile_ym: Dict[Tuple[str, str], Any] = {}
+    tiles_seen: set = set()
     for it in s2_items:
+        tile = str(it.properties.get("grid:code") or it.properties.get("mgrs:grid_square") or "DEFAULT")
         ym = it.datetime.strftime("%Y-%m")
-        if ym not in by_ym or float(it.properties.get("eo:cloud_cover", 100)) < float(by_ym[ym].properties.get("eo:cloud_cover", 100)):
-            by_ym[ym] = it
-    dedup_s2 = [by_ym[k] for k in sorted(by_ym.keys())]
-    if len(dedup_s2) > max_s2_scenes:
-        dedup_s2 = [dedup_s2[i] for i in np.linspace(0, len(dedup_s2) - 1, max_s2_scenes, dtype=int)]
+        tiles_seen.add(tile)
+        key = (tile, ym)
+        if key not in by_tile_ym or float(it.properties.get("eo:cloud_cover", 100)) < float(by_tile_ym[key].properties.get("eo:cloud_cover", 100)):
+            by_tile_ym[key] = it
+    dedup_s2: List[Any] = []
+    per_tile_cap = max(4, max_s2_scenes // max(len(tiles_seen), 1))
+    for tile in sorted(tiles_seen):
+        t_items = [by_tile_ym[(tile, ym)] for (t, ym) in sorted(by_tile_ym.keys()) if t == tile]
+        if len(t_items) > per_tile_cap:
+            t_items = [t_items[i] for i in np.linspace(0, len(t_items) - 1, per_tile_cap, dtype=int)]
+        dedup_s2.extend(t_items)
 
     def _warp_s2(it: Any):
         req = ["blue", "red", "nir", "swir16", "scl"]

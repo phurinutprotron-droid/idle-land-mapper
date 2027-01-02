@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02T07:10:03.817441+00:00",
+  "generated_at_utc": "2027-01-02T07:29:52.361477+00:00",
   "grids": {
     "eastern_bangkok_500m": {
       "scale": "500m",
@@ -97,18 +97,18 @@
       "total_cells": 728,
       "physically_plantable_cells": 512,
       "plantable_share_pct": 70.3,
-      "total_plantable_area_ha": 141.9,
-      "total_est_trees": 42857,
+      "total_plantable_area_ha": 140.1,
+      "total_est_trees": 44060,
       "optimal_portfolio": {
         "n_requested": 15,
         "n_actually_plantable": 15,
         "plantable_compliance_pct": 100.0,
-        "network_cooling_impact_uhi_weighted": 149578.9,
-        "network_person_degc": 19178.2,
-        "total_cooled_residents": 21134,
-        "total_cooled_cells": 382,
-        "total_carbon_tco2_yr": 810.1,
-        "total_carbon_20yr_tco2": 16202.0
+        "network_cooling_impact_uhi_weighted": 166828.3,
+        "network_person_degc": 24624.6,
+        "total_cooled_residents": 23526,
+        "total_cooled_cells": 445,
+        "total_carbon_tco2_yr": 826.5,
+        "total_carbon_20yr_tco2": 16530.0
       },
       "benchmark_comparison": [
         {
@@ -116,67 +116,67 @@
           "n_requested": 15,
           "n_actually_plantable": 15,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 149578.9,
-          "network_person_degc": 19178.2,
-          "total_cooled_residents": 21134,
-          "total_cooled_cells": 382,
-          "total_carbon_tco2_yr": 810.1,
-          "total_carbon_20yr_tco2": 16202.0
+          "network_cooling_impact_uhi_weighted": 166828.3,
+          "network_person_degc": 24624.6,
+          "total_cooled_residents": 23526,
+          "total_cooled_cells": 445,
+          "total_carbon_tco2_yr": 826.5,
+          "total_carbon_20yr_tco2": 16530.0
         },
         {
           "Strategy": "Naive Top-K Independent (No Overlap Penalty)",
           "n_requested": 15,
           "n_actually_plantable": 15,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 144969.5,
-          "network_person_degc": 18224.9,
-          "total_cooled_residents": 14487,
-          "total_cooled_cells": 258,
-          "total_carbon_tco2_yr": 750.9,
-          "total_carbon_20yr_tco2": 15018.0
+          "network_cooling_impact_uhi_weighted": 159180.5,
+          "network_person_degc": 22797.6,
+          "total_cooled_residents": 17938,
+          "total_cooled_cells": 332,
+          "total_carbon_tco2_yr": 751.4,
+          "total_carbon_20yr_tco2": 15028.0
         },
         {
           "Strategy": "Highest-LST First (No Plantability Check)",
           "n_requested": 15,
-          "n_actually_plantable": 12,
-          "plantable_compliance_pct": 80.0,
-          "network_cooling_impact_uhi_weighted": 120417.2,
-          "network_person_degc": 14652.8,
-          "total_cooled_residents": 7390,
-          "total_cooled_cells": 126,
-          "total_carbon_tco2_yr": 337.3,
-          "total_carbon_20yr_tco2": 6746.0
+          "n_actually_plantable": 13,
+          "plantable_compliance_pct": 86.7,
+          "network_cooling_impact_uhi_weighted": 110667.3,
+          "network_person_degc": 14836.8,
+          "total_cooled_residents": 8905,
+          "total_cooled_cells": 153,
+          "total_carbon_tco2_yr": 299.3,
+          "total_carbon_20yr_tco2": 5986.0
         },
         {
           "Strategy": "Lowest-NDVI First (No Plantability Check)",
           "n_requested": 15,
-          "n_actually_plantable": 9,
-          "plantable_compliance_pct": 60.0,
-          "network_cooling_impact_uhi_weighted": 19780.2,
-          "network_person_degc": 2656.7,
-          "total_cooled_residents": 7207,
-          "total_cooled_cells": 121,
-          "total_carbon_tco2_yr": 63.7,
-          "total_carbon_20yr_tco2": 1274.0
+          "n_actually_plantable": 7,
+          "plantable_compliance_pct": 46.7,
+          "network_cooling_impact_uhi_weighted": 12851.2,
+          "network_person_degc": 1892.7,
+          "total_cooled_residents": 6272,
+          "total_cooled_cells": 111,
+          "total_carbon_tco2_yr": 39.2,
+          "total_carbon_20yr_tco2": 784.0
         },
         {
           "Strategy": "Random Plantable Sites (30-seed mean)",
           "n_requested": 15,
           "n_actually_plantable": 15,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 38218.2,
-          "network_person_degc": 5282.7,
-          "total_cooled_residents": 14018,
-          "total_cooled_cells": 264,
-          "total_carbon_tco2_yr": 180.4,
-          "total_carbon_20yr_tco2": 3608.0
+          "network_cooling_impact_uhi_weighted": 37865.2,
+          "network_person_degc": 5776.1,
+          "total_cooled_residents": 14171,
+          "total_cooled_cells": 267,
+          "total_carbon_tco2_yr": 181.0,
+          "total_carbon_20yr_tco2": 3620.0
         }
       ],
       "gains_pct": {
-        "cooling_vs_random_pct": 291.4,
-        "cooling_vs_highest_lst_pct": 24.2,
-        "cooling_vs_naive_topk_pct": 3.2,
-        "carbon_vs_random_pct": 349.1
+        "cooling_vs_random_pct": 340.6,
+        "cooling_vs_highest_lst_pct": 50.7,
+        "cooling_vs_naive_topk_pct": 4.8,
+        "carbon_vs_random_pct": 356.6
       }
     },
     "khon_kaen_500m": {
@@ -275,18 +275,18 @@
       "total_cells": 21201,
       "physically_plantable_cells": 9352,
       "plantable_share_pct": 44.1,
-      "total_plantable_area_ha": 11881.0,
-      "total_est_trees": 1821520,
+      "total_plantable_area_ha": 12391.0,
+      "total_est_trees": 1906600,
       "optimal_portfolio": {
         "n_requested": 50,
         "n_actually_plantable": 50,
         "plantable_compliance_pct": 100.0,
-        "network_cooling_impact_uhi_weighted": 141286810.1,
-        "network_person_degc": 50071105.0,
-        "total_cooled_residents": 24615125,
-        "total_cooled_cells": 221,
-        "total_carbon_tco2_yr": 55624.0,
-        "total_carbon_20yr_tco2": 1112480.0
+        "network_cooling_impact_uhi_weighted": 127510529.9,
+        "network_person_degc": 50457504.1,
+        "total_cooled_residents": 29154472,
+        "total_cooled_cells": 222,
+        "total_carbon_tco2_yr": 59270.2,
+        "total_carbon_20yr_tco2": 1185404.0
       },
       "benchmark_comparison": [
         {
@@ -294,46 +294,46 @@
           "n_requested": 50,
           "n_actually_plantable": 50,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 141286810.1,
-          "network_person_degc": 50071105.0,
-          "total_cooled_residents": 24615125,
-          "total_cooled_cells": 221,
-          "total_carbon_tco2_yr": 55624.0,
-          "total_carbon_20yr_tco2": 1112480.0
+          "network_cooling_impact_uhi_weighted": 127510529.9,
+          "network_person_degc": 50457504.1,
+          "total_cooled_residents": 29154472,
+          "total_cooled_cells": 222,
+          "total_carbon_tco2_yr": 59270.2,
+          "total_carbon_20yr_tco2": 1185404.0
         },
         {
           "Strategy": "Naive Top-K Independent (No Overlap Penalty)",
           "n_requested": 50,
           "n_actually_plantable": 50,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 140519722.1,
-          "network_person_degc": 49552635.7,
-          "total_cooled_residents": 24296567,
-          "total_cooled_cells": 202,
-          "total_carbon_tco2_yr": 53826.6,
-          "total_carbon_20yr_tco2": 1076532.0
+          "network_cooling_impact_uhi_weighted": 127263175.5,
+          "network_person_degc": 49912270.5,
+          "total_cooled_residents": 28998585,
+          "total_cooled_cells": 207,
+          "total_carbon_tco2_yr": 56091.8,
+          "total_carbon_20yr_tco2": 1121836.0
         },
         {
           "Strategy": "Highest-LST First (No Plantability Check)",
           "n_requested": 50,
-          "n_actually_plantable": 43,
-          "plantable_compliance_pct": 86.0,
-          "network_cooling_impact_uhi_weighted": 59283560.4,
-          "network_person_degc": 19393813.4,
-          "total_cooled_residents": 23505942,
-          "total_cooled_cells": 715,
-          "total_carbon_tco2_yr": 33263.8,
-          "total_carbon_20yr_tco2": 665276.0
+          "n_actually_plantable": 44,
+          "plantable_compliance_pct": 88.0,
+          "network_cooling_impact_uhi_weighted": 16647434.3,
+          "network_person_degc": 5306004.6,
+          "total_cooled_residents": 14807150,
+          "total_cooled_cells": 647,
+          "total_carbon_tco2_yr": 28904.3,
+          "total_carbon_20yr_tco2": 578086.0
         },
         {
           "Strategy": "Lowest-NDVI First (No Plantability Check)",
           "n_requested": 50,
           "n_actually_plantable": 9,
           "plantable_compliance_pct": 18.0,
-          "network_cooling_impact_uhi_weighted": 6468638.2,
-          "network_person_degc": 2101619.7,
-          "total_cooled_residents": 6810372,
-          "total_cooled_cells": 21,
+          "network_cooling_impact_uhi_weighted": 9182079.9,
+          "network_person_degc": 2726945.1,
+          "total_cooled_residents": 9392975,
+          "total_cooled_cells": 27,
           "total_carbon_tco2_yr": 8288.5,
           "total_carbon_20yr_tco2": 165770.0
         },
@@ -342,19 +342,19 @@
           "n_requested": 50,
           "n_actually_plantable": 50,
           "plantable_compliance_pct": 100.0,
-          "network_cooling_impact_uhi_weighted": 2479938.3,
-          "network_person_degc": 902564.5,
-          "total_cooled_residents": 3090672,
-          "total_cooled_cells": 973,
-          "total_carbon_tco2_yr": 46442.1,
-          "total_carbon_20yr_tco2": 928843.0
+          "network_cooling_impact_uhi_weighted": 2043939.4,
+          "network_person_degc": 857319.1,
+          "total_cooled_residents": 3097919,
+          "total_cooled_cells": 972,
+          "total_carbon_tco2_yr": 46389.4,
+          "total_carbon_20yr_tco2": 927788.0
         }
       ],
       "gains_pct": {
-        "cooling_vs_random_pct": 5597.2,
-        "cooling_vs_highest_lst_pct": 138.3,
-        "cooling_vs_naive_topk_pct": 0.5,
-        "carbon_vs_random_pct": 19.8
+        "cooling_vs_random_pct": 6138.5,
+        "cooling_vs_highest_lst_pct": 665.9,
+        "cooling_vs_naive_topk_pct": 0.2,
+        "carbon_vs_random_pct": 27.8
       }
     }
   },

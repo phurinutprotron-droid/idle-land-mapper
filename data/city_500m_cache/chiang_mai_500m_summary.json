@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-29T15:36:02.587735+00:00",
+  "generated_at_utc": "2027-01-02T07:29:34.644546+00:00",
   "province_th": "เชียงใหม่",
   "province_en": "Chiang Mai",
   "region_th": "ภาคเหนือ",
@@ -12,12 +12,14 @@
   ],
   "n_cells": 728,
   "area_km2": 182.0,
-  "s2_scenes_used": 5,
-  "landsat_scenes_used": 5,
-  "spatial_cv_mae_c": 0.676,
-  "spatial_cv_r2": 0.8972,
-  "veg_geei_spearman_rho": -0.785,
-  "mean_lst_c": 36.23,
-  "mean_sim_cooling_c": -0.61,
-  "candidate_cells": 520
+  "s2_scenes_used": 12,
+  "landsat_scenes_used": 8,
+  "spatial_cv_mae_c": 0.63,
+  "spatial_cv_r2": 0.8874,
+  "veg_geei_spearman_rho": -0.8737,
+  "mean_lst_c": 35.07,
+  "mean_sim_cooling_c": -0.84,
+  "candidate_cells": 520,
+  "optical_ndvi_coverage_pct": 100.0,
+  "slope_source": "Copernicus DEM GLO-30 (30m native gradient averaged per 500m cell)"
 }
