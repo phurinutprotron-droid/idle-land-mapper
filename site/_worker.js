@@ -9,7 +9,7 @@
  *   - GET  /*                       (Edge-cached static assets with dual-upstream fallback)
  */
 
-const ASSET_REF = "dfde5d4549b3340b85c7f458f8f182d5d9fc6930";
+const ASSET_REF = "1d76a67e0c5535f7aa0014a2e5395d0086dcbd36";
 const UPSTREAM_PRIMARY = `https://raw.githubusercontent.com/phurinutprotron-droid/idle-land-mapper/${ASSET_REF}/site`;
 const UPSTREAM_FALLBACK = `https://cdn.jsdelivr.net/gh/phurinutprotron-droid/idle-land-mapper@${ASSET_REF}/site`;
 const E84_STAC_SEARCH = "https://earth-search.aws.element84.com/v1/search";
@@ -329,7 +329,7 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
         res[nb[m]] *= (1.0 - Math.min(0.95, dt[m] / MAX_CAP));
       }
     }
-    let uhiImpact = 0.0, cooledPop = 0.0, cooledCells = 0;
+    let uhiImpact = 0.0, cooledPop100 = 0, cooledCells = 0;
     const plumePts = withPlume ? [] : null;
     for (let j = 0; j < n; j++) {
       const cVal = MAX_CAP * (1.0 - res[j]);
@@ -338,7 +338,7 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
       }
       if (cVal >= 0.10) {
         cooledCells++;
-        cooledPop += popArr[j];
+        cooledPop100 += npRound(popArr[j] * 100, 0);
       }
       uhiImpact += cVal * popUhiW[j];
     }
@@ -347,7 +347,7 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
       n_actually_plantable: validCnt,
       plantable_compliance_pct: Math.round((1000 * validCnt) / Math.max(indices.length, 1)) / 10,
       network_cooling_impact_uhi_weighted: Math.round(uhiImpact * 10) / 10,
-      total_cooled_residents: Math.floor(cooledPop),
+      total_cooled_residents: Math.floor(cooledPop100 / 100),
       total_cooled_cells: cooledCells,
       total_carbon_tco2_yr: Math.round(totalCarb * 10) / 10,
       total_carbon_20yr_tco2: Math.round(totalCarb * 20),
