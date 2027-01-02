@@ -958,39 +958,109 @@ def render_view_forest_encroachment(
         if not vres.get("ok"):
             st.warning(vres.get("error", "ไม่สามารถดึงภาพ Sentinel-2 ได้"))
         else:
+            cb = vres.get("class_breakdown_pct", {})
             st.markdown(
                 f'<div class="editorial-card-muted"><strong>Same-Season Match:</strong> {vres.get("matched_season_label", "")} '
                 f'&nbsp;•&nbsp; <strong>ความต่างวันในรอบปีเฉลี่ย (|ΔDOY|):</strong> {vres.get("mean_doy_gap_days", 0):.1f} วัน '
                 f'&nbsp;•&nbsp; <strong>ค่ากลาง ΔNDVI ทั้งผืนป่า:</strong> <code>{vres.get("median_delta_ndvi", 0):+.3f}</code> '
-                f'(ใกล้ 0 = ป่าสมบูรณ์สีขาว/ครีม, แดงเข้ม = จุดถูกตัด/แผ้วถางจริง)</div>',
+                f'(ขาว/ครีม = ป่าคงที่, แดงเข้ม = จุดถูกเผา/แผ้วถางจริง, เขียว = ป่าฟื้นตัว)<br/>'
+                f'<strong>สัดส่วนการเปลี่ยนแปลงในกรอบ 2×2 กม.:</strong> '
+                f'ไฟป่า/เผารุนแรง <code>{cb.get("severe_burn_pct", 0):.1f}%</code> • '
+                f'แผ้วถางเรือนยอด <code>{cb.get("canopy_clearing_pct", 0):.1f}%</code> • '
+                f'เสื่อมโทรมปานกลาง <code>{cb.get("moderate_loss_pct", 0):.1f}%</code> • '
+                f'ป่าคงที่ <code>{cb.get("stable_forest_pct", 0):.1f}%</code> • '
+                f'ป่าฟื้นตัว <code>{cb.get("regrowth_pct", 0):.1f}%</code></div>',
                 unsafe_allow_html=True,
             )
             v1, v2, v3, v4 = st.columns(4)
             v1.metric("NDVI เฉลี่ย 2020–2021", f"{vres['mean_ndvi_base']:.3f}", f"{len(vres['baseline_scenes'])} ภาพฐาน")
             v2.metric("NDVI เฉลี่ย 2025–2026", f"{vres['mean_ndvi_recent']:.3f}", f"ΔNDVI {vres['mean_delta_ndvi']:+.3f}")
-            v3.metric("ΔNBR (สัญญาณถาง/เผา)", f"{vres['mean_delta_nbr']:+.3f}", f"|ΔDOY| เฉลี่ย {vres.get('mean_doy_gap_days', 0):.1f} วัน")
-            v4.metric("พื้นที่เรือนยอดลดรุนแรง (ในกรอบ 4 ตร.กม.)", f"{vres['cleared_rai']:,.1f} ไร่", f"{vres['cleared_ha']:.2f} ha ({vres['cleared_pct_of_window']:.1f}%)")
+            v3.metric("dNBR (ตัวบ่งชี้ไฟป่า/เผาไหม้)", f"{vres.get('mean_dnbr', -vres['mean_delta_nbr']):+.3f}", f"P95 = {vres.get('p95_dnbr', 0):+.3f} • เผารุนแรง {vres.get('burn_rai', 0):,.1f} ไร่")
+            v4.metric("พื้นที่เรือนยอดลด/เผารุนแรง", f"{vres['cleared_rai']:,.1f} ไร่", f"{vres['cleared_ha']:.2f} ha ({vres['cleared_pct_of_window']:.1f}%)")
 
-            p1, p2, p3 = st.columns(3)
+            patches = vres.get("changed_patches", [])
+            lons_ax = vres.get("grid_lons")
+            lats_ax = vres.get("grid_lats")
+
+            p1, p2, p3, p4 = st.columns(4)
             with p1:
-                f1 = px.imshow(vres["ndvi_base"], color_continuous_scale="YlGn", zmin=0.0, zmax=0.9, title="Baseline NDVI (2020–2021)")
+                f1 = px.imshow(vres["ndvi_base"], x=lons_ax, y=lats_ax, color_continuous_scale="YlGn", zmin=0.0, zmax=0.9, title="1. Baseline NDVI (2020–2021)")
                 f1.update_layout(height=300, margin=dict(l=4, r=4, t=34, b=4))
                 st.plotly_chart(f1, width="stretch")
             with p2:
-                f2 = px.imshow(vres["ndvi_recent"], color_continuous_scale="YlGn", zmin=0.0, zmax=0.9, title="Recent NDVI (2025–2026)")
+                f2 = px.imshow(vres["ndvi_recent"], x=lons_ax, y=lats_ax, color_continuous_scale="YlGn", zmin=0.0, zmax=0.9, title="2. Recent NDVI (2025–2026)")
                 f2.update_layout(height=300, margin=dict(l=4, r=4, t=34, b=4))
                 st.plotly_chart(f2, width="stretch")
             with p3:
                 f3 = px.imshow(
                     vres["delta_ndvi"],
+                    x=lons_ax,
+                    y=lats_ax,
                     color_continuous_scale="RdYlGn",
                     color_continuous_midpoint=0.0,
                     zmin=-0.45,
                     zmax=0.45,
-                    title="Same-Season ΔNDVI (ครีม = คงที่, แดง = ถูกถาง)",
+                    title="3. ΔNDVI (ครีม=คงที่, แดง=ถาง/เผา)",
                 )
+                if patches:
+                    f3.add_trace(go.Scatter(
+                        x=[p["lon"] for p in patches],
+                        y=[p["lat"] for p in patches],
+                        mode="markers+text",
+                        text=[f"#{p['patch_id']}" for p in patches],
+                        textposition="top center",
+                        marker=dict(size=9, color="#18181B", line=dict(width=1.5, color="#FFFFFF")),
+                        textfont=dict(size=10, color="#18181B"),
+                        hovertext=[f"#{p['patch_id']}: {p['change_type_th']}<br>{p['area_rai']} ไร่ | {p['summary_th']}" for p in patches],
+                        hoverinfo="text",
+                        showlegend=False,
+                    ))
                 f3.update_layout(height=300, margin=dict(l=4, r=4, t=34, b=4))
                 st.plotly_chart(f3, width="stretch")
+            with p4:
+                f4 = px.imshow(
+                    vres.get("dnbr", -vres["delta_nbr"]),
+                    x=lons_ax,
+                    y=lats_ax,
+                    color_continuous_scale="RdYlBu_r",
+                    color_continuous_midpoint=0.0,
+                    zmin=-0.30,
+                    zmax=0.55,
+                    title="4. dNBR ไฟป่า/รอยเผา (แดง=เผาไหม้)",
+                )
+                if patches:
+                    f4.add_trace(go.Scatter(
+                        x=[p["lon"] for p in patches],
+                        y=[p["lat"] for p in patches],
+                        mode="markers+text",
+                        text=[f"#{p['patch_id']}" for p in patches],
+                        textposition="top center",
+                        marker=dict(size=9, color="#18181B", line=dict(width=1.5, color="#FFFFFF")),
+                        textfont=dict(size=10, color="#18181B"),
+                        hovertext=[f"#{p['patch_id']}: {p['change_type_th']}<br>{p['area_rai']} ไร่ | {p['summary_th']}" for p in patches],
+                        hoverinfo="text",
+                        showlegend=False,
+                    ))
+                f4.update_layout(height=300, margin=dict(l=4, r=4, t=34, b=4))
+                st.plotly_chart(f4, width="stretch")
+
+            if patches:
+                st.markdown("**สรุปจุดย่อยที่เปลี่ยนแปลงชัดเจนภายในกรอบ 2×2 กม. (จุดไหนเปลี่ยนแปลงไปยังไง)**")
+                p_df = pd.DataFrame([
+                    {
+                        "จุดที่": f"#{p['patch_id']}",
+                        "ประเภทการเปลี่ยนแปลง": p["change_type_th"],
+                        "พิกัด (Lat, Lon)": f"{p['lat']:.5f}, {p['lon']:.5f}",
+                        "ขนาดพื้นที่ (ไร่)": p["area_rai"],
+                        "NDVI ก่อน": p["ndvi_base"],
+                        "NDVI หลัง": p["ndvi_recent"],
+                        "ΔNDVI": f"{p['delta_ndvi']:+.3f}",
+                        "dNBR (ไฟป่า)": f"{p['dnbr']:+.3f}",
+                        "รายละเอียดการเปลี่ยนแปลง": p["summary_th"],
+                    }
+                    for p in patches
+                ])
+                st.dataframe(p_df, width="stretch", hide_index=True)
 
             st.caption(
                 f"ภาพฐาน: {', '.join(vres['baseline_scenes'])} | ภาพล่าสุด: {', '.join(vres['recent_scenes'])} "

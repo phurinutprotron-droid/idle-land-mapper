@@ -430,11 +430,141 @@ def verify_forest_hotspot_10m(
 
     delta_ndvi = ndvi_rec - ndvi_base
     delta_nbr = nbr_rec - nbr_base
-    # Severe clearing pixels: was vegetated (NDVI_base >= 0.45) and dropped sharply (ΔNDVI <= -0.18 or ΔNBR <= -0.20)
+    # USGS Differenced Normalized Burn Ratio (dNBR = NBR_pre - NBR_post; positive = burn/clearing severity)
+    dnbr = nbr_base - nbr_rec
+
+    # Pixel-level change classification across the 2x2 km window:
+    #  3 = Severe Burn Scar (fire-driven loss: dNBR >= 0.27)
+    #  2 = Severe Canopy Clearing (NDVI drop <= -0.18 or dNBR >= 0.20 without severe fire)
+    #  1 = Moderate Disturbance / Low-Mod Burn
+    #  0 = Stable / Unchanged Forest
+    # -1 = Regrowth / Greening (ΔNDVI >= +0.15)
+    valid_px = np.isfinite(ndvi_base) & np.isfinite(ndvi_rec)
+    was_veg = valid_px & (ndvi_base >= 0.40)
+    severe_burn_mask = was_veg & (dnbr >= 0.27) & (delta_ndvi <= -0.10)
     cleared_mask = (ndvi_base >= 0.45) & ((delta_ndvi <= -0.18) | (delta_nbr <= -0.20))
+    mod_loss_mask = was_veg & (~severe_burn_mask) & (~cleared_mask) & ((delta_ndvi <= -0.10) | (dnbr >= 0.12))
+    regrowth_mask = valid_px & (~severe_burn_mask) & (~cleared_mask) & (delta_ndvi >= 0.15)
+
+    change_class = np.zeros((n_px, n_px), dtype=np.int8)
+    change_class[regrowth_mask] = -1
+    change_class[mod_loss_mask] = 1
+    change_class[cleared_mask] = 2
+    change_class[severe_burn_mask] = 3
+
     px_area_ha = (px_m * px_m) / 10_000.0  # 0.04 ha per 20m pixel
-    cleared_ha = float(np.nansum(cleared_mask) * px_area_ha)
+    cleared_ha = float(np.nansum(cleared_mask | severe_burn_mask) * px_area_ha)
     cleared_rai = cleared_ha * 6.25
+    burn_ha = float(np.nansum(severe_burn_mask) * px_area_ha)
+    burn_rai = burn_ha * 6.25
+    regrowth_rai = float(np.nansum(regrowth_mask) * px_area_ha * 6.25)
+
+    # Geographic lat/lon axes for pixel centers so plots & patches carry exact WGS84 coordinates
+    xs_utm = (cx - half_m) + (np.arange(n_px) + 0.5) * px_m
+    ys_utm = (cy + half_m) - (np.arange(n_px) + 0.5) * px_m
+    lons_row, _ = transform(utm_crs, "EPSG:4326", xs_utm.tolist(), [cy] * n_px)
+    _, lats_col = transform(utm_crs, "EPSG:4326", [cx] * n_px, ys_utm.tolist())
+    grid_lons = [round(float(v), 5) for v in lons_row]
+    grid_lats = [round(float(v), 5) for v in lats_col]
+
+    def _extract_patches(mask: np.ndarray, kind: str, min_pixels: int = 3, max_out: int = 8) -> List[Dict[str, Any]]:
+        visited = np.zeros_like(mask, dtype=bool)
+        clusters: List[List[Tuple[int, int]]] = []
+        h, w = mask.shape
+        for r0 in range(h):
+            for c0 in range(w):
+                if not mask[r0, c0] or visited[r0, c0]:
+                    continue
+                stack = [(r0, c0)]
+                visited[r0, c0] = True
+                pts: List[Tuple[int, int]] = []
+                while stack:
+                    rr, cc = stack.pop()
+                    pts.append((rr, cc))
+                    for dr in (-1, 0, 1):
+                        for dc in (-1, 0, 1):
+                            if dr == 0 and dc == 0:
+                                continue
+                            nr, nc = rr + dr, cc + dc
+                            if 0 <= nr < h and 0 <= nc < w and mask[nr, nc] and not visited[nr, nc]:
+                                visited[nr, nc] = True
+                                stack.append((nr, nc))
+                if len(pts) >= min_pixels:
+                    clusters.append(pts)
+        clusters.sort(key=len, reverse=True)
+        out_patches: List[Dict[str, Any]] = []
+        for pts in clusters[:max_out]:
+            rs = np.array([p[0] for p in pts], dtype=int)
+            cs = np.array([p[1] for p in pts], dtype=int)
+            mr, mc = float(rs.mean()), float(cs.mean())
+            ux = (cx - half_m) + (mc + 0.5) * px_m
+            uy = (cy + half_m) - (mr + 0.5) * px_m
+            plon_l, plat_l = transform(utm_crs, "EPSG:4326", [ux], [uy])
+            nb_v = float(np.nanmean(ndvi_base[rs, cs]))
+            nr_v = float(np.nanmean(ndvi_rec[rs, cs]))
+            dndvi_v = float(np.nanmean(delta_ndvi[rs, cs]))
+            dnbr_v = float(np.nanmean(dnbr[rs, cs]))
+            ha_v = len(pts) * px_area_ha
+            rai_v = ha_v * 6.25
+
+            if kind == "regrowth":
+                ctype = "ป่าฟื้นตัว/เรือนยอดเขียวขึ้น (Regrowth)"
+                severity = "regrowth"
+                desc = f"NDVI เพิ่มจาก {nb_v:.2f} → {nr_v:.2f} ({dndvi_v:+.2f}), dNBR {dnbr_v:+.2f}"
+            elif dnbr_v >= 0.27 and dndvi_v <= -0.15:
+                ctype = "ไฟป่า/เผาไหม้รุนแรง + เรือนยอดหาย (Severe Burn & Clearing)"
+                severity = "critical_burn"
+                desc = f"NDVI ลดจาก {nb_v:.2f} → {nr_v:.2f} ({dndvi_v:+.2f}), dNBR {dnbr_v:+.2f} (สัญญาณเผาไหม้สูง)"
+            elif dnbr_v >= 0.20:
+                ctype = "ร่องรอยไฟป่า/เผาไหม้ (Burn Scar)"
+                severity = "burn"
+                desc = f"dNBR {dnbr_v:+.2f} (รอยไหม้ชัดเจน), NDVI {nb_v:.2f} → {nr_v:.2f} ({dndvi_v:+.2f})"
+            elif dndvi_v <= -0.18:
+                ctype = "แผ้วถาง/ตัดโค่นเรือนยอด (Canopy Clearing)"
+                severity = "clearing"
+                desc = f"NDVI ลดฮวบจาก {nb_v:.2f} → {nr_v:.2f} ({dndvi_v:+.2f}), dNBR {dnbr_v:+.2f}"
+            else:
+                ctype = "เรือนยอดลดลง/ไฟไหม้ระดับกลาง (Moderate Disturbance)"
+                severity = "moderate"
+                desc = f"NDVI เปลี่ยนจาก {nb_v:.2f} → {nr_v:.2f} ({dndvi_v:+.2f}), dNBR {dnbr_v:+.2f}"
+
+            out_patches.append({
+                "row": round(mr, 1),
+                "col": round(mc, 1),
+                "lat": round(float(plat_l[0]), 5),
+                "lon": round(float(plon_l[0]), 5),
+                "pixels": int(len(pts)),
+                "area_ha": round(ha_v, 2),
+                "area_rai": round(rai_v, 1),
+                "ndvi_base": round(nb_v, 3),
+                "ndvi_recent": round(nr_v, 3),
+                "delta_ndvi": round(dndvi_v, 3),
+                "dnbr": round(dnbr_v, 3),
+                "severity": severity,
+                "change_type_th": ctype,
+                "summary_th": desc,
+            })
+        return out_patches
+
+    loss_patches = _extract_patches(severe_burn_mask | cleared_mask, kind="loss", min_pixels=3, max_out=8)
+    if not loss_patches:
+        loss_patches = _extract_patches(mod_loss_mask, kind="loss", min_pixels=4, max_out=6)
+    regrowth_patches = _extract_patches(regrowth_mask, kind="regrowth", min_pixels=6, max_out=2)
+    changed_patches = loss_patches + regrowth_patches
+    for idx_p, ptch in enumerate(changed_patches, start=1):
+        ptch["patch_id"] = idx_p
+
+    valid_total = max(int(np.sum(valid_px)), 1)
+    class_breakdown_pct = {
+        "severe_burn_pct": round(100.0 * float(np.sum(change_class == 3)) / valid_total, 2),
+        "canopy_clearing_pct": round(100.0 * float(np.sum(change_class == 2)) / valid_total, 2),
+        "moderate_loss_pct": round(100.0 * float(np.sum(change_class == 1)) / valid_total, 2),
+        "stable_forest_pct": round(100.0 * float(np.sum((change_class == 0) & valid_px)) / valid_total, 2),
+        "regrowth_pct": round(100.0 * float(np.sum(change_class == -1)) / valid_total, 2),
+    }
+
+    dnbr_valid = dnbr[np.isfinite(dnbr)]
+    p95_dnbr = round(float(np.percentile(dnbr_valid, 95)), 3) if dnbr_valid.size else 0.0
 
     return {
         "ok": True,
@@ -444,17 +574,30 @@ def verify_forest_hotspot_10m(
         "mean_doy_gap_days": mean_doy_gap,
         "baseline_scenes": ids_base,
         "recent_scenes": ids_rec,
+        "grid_lats": grid_lats,
+        "grid_lons": grid_lons,
         "ndvi_base": ndvi_base,
         "ndvi_recent": ndvi_rec,
         "delta_ndvi": delta_ndvi,
         "delta_nbr": delta_nbr,
+        "dnbr": dnbr,
+        "change_class": change_class,
         "cleared_mask": cleared_mask,
+        "severe_burn_mask": severe_burn_mask,
+        "changed_patches": changed_patches,
+        "class_breakdown_pct": class_breakdown_pct,
         "mean_ndvi_base": round(float(np.nanmean(ndvi_base)), 3),
         "mean_ndvi_recent": round(float(np.nanmean(ndvi_rec)), 3),
         "mean_delta_ndvi": round(float(np.nanmean(delta_ndvi)), 3),
         "median_delta_ndvi": round(float(np.nanmedian(delta_ndvi)), 3),
         "mean_delta_nbr": round(float(np.nanmean(delta_nbr)), 3),
+        "mean_dnbr": round(float(np.nanmean(dnbr)), 3),
+        "p95_dnbr": p95_dnbr,
         "cleared_ha": round(cleared_ha, 2),
         "cleared_rai": round(cleared_rai, 1),
-        "cleared_pct_of_window": round(100.0 * float(np.nanmean(cleared_mask)), 2),
+        "cleared_pct_of_window": round(100.0 * float(np.nanmean(cleared_mask | severe_burn_mask)), 2),
+        "burn_ha": round(burn_ha, 2),
+        "burn_rai": round(burn_rai, 1),
+        "burn_pct_of_window": round(100.0 * float(np.nanmean(severe_burn_mask)), 2),
+        "regrowth_rai": round(regrowth_rai, 1),
     }

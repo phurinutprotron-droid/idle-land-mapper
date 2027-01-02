@@ -93,8 +93,21 @@
     .btn-ghost:hover { background: var(--surface-muted); }
     .sat-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
     .sat-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; }
-    .sat-card img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); }
+    .sat-card img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); }
     .sat-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .cmp-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    .cmp-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 10px 6px 10px; }
+    .cmp-card h4 { font-size: 0.84rem; font-weight: 600; margin: 0 0 4px 0; color: var(--ink); }
+    .cmp-plot { width: 100%; height: 295px; }
+    .breakdown-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; border: 1px solid var(--rule); margin: 8px 0 6px 0; }
+    .breakdown-leg { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--muted); }
+    .b-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .badge-burn { background: #FDE8E8; color: #9B1C1C; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.73rem; }
+    .badge-clear { background: var(--heat-soft); color: var(--heat); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.73rem; }
+    .badge-mod { background: var(--ochre-soft); color: var(--ochre); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.73rem; }
+    .badge-regrow { background: var(--pine-soft); color: var(--pine); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.73rem; }
+    .map-link { color: var(--slate); font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; text-decoration: none; border-bottom: 1px dotted var(--slate); }
+    .map-link:hover { color: var(--pine); }
 
     /* Main Content */
     .main { flex: 1; min-width: 0; padding: 28px 34px 48px 34px; max-width: 1360px; }
@@ -183,7 +196,7 @@
       .nav-btn { width: auto; }
       .main { padding: 18px 16px 36px 16px; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col, .two-col-eq, .fig-grid { grid-template-columns: 1fr; }
+      .two-col, .two-col-eq, .fig-grid, .cmp-grid-4, .sat-pair-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -387,7 +400,7 @@
         </div>
       </div>
       <div class="card">
-        <h3>ซูมตรวจภาพ Sentinel-2 L2A สด ก่อน–หลัง ล็อกฤดูกาลเดียวกัน (Live Cloudflare Edge → Element84 STAC)</h3>
+        <h3>ซูมเปรียบเทียบจุดเปลี่ยนแปลง &amp; ตัวบ่งชี้ไฟป่า Sentinel-2 L2A แบบล็อกฤดูกาลเดียวกัน (กรอบ 2×2 กม.)</h3>
         <div class="controls" style="margin-bottom:10px;border:0;padding:0;background:transparent;">
           <div class="ctrl-group" style="min-width:290px;">
             <label for="v4HotPick">เลือกพิกัดแจ้งเตือน (Top 40 ทั่วไทย)</label>
@@ -402,13 +415,13 @@
               <option value="jan_mar">ฤดูแล้ง (ม.ค.–มี.ค.)</option>
             </select>
           </div>
-          <button id="v4VerifyBtn" class="btn-primary">ดึงภาพ Sentinel-2 สด (Same-Season Match)</button>
+          <button id="v4VerifyBtn" class="btn-primary">เปรียบเทียบจุดเปลี่ยนแปลง &amp; รอยไฟป่า (Sentinel-2)</button>
         </div>
-        <div id="v4VerifyOut" style="font-size:0.84rem;color:var(--muted);">เลือกพิกัดแล้วกดปุ่มเพื่อค้นหาภาพ Sentinel-2 ปี 2020–2021 เทียบ 2025–2026 ที่วันในรอบปีตรงกัน (|ΔDOY| น้อยที่สุด)</div>
+        <div id="v4VerifyOut" style="font-size:0.84rem;color:var(--muted);">เลือกพิกัดแล้วกดปุ่มเพื่อเปรียบเทียบพิกเซลก่อน–หลัง (Baseline NDVI, Recent NDVI, ΔNDVI, USGS dNBR ไฟป่า/รอยเผาไหม้) และระบุพิกัดจุดย่อยที่เปลี่ยนแปลงชัดเจน</div>
       </div>
       <div class="card-muted">
-        <strong>หมายเหตุด้านกฎหมายและวิชาการ:</strong> ผลลัพธ์เป็นระบบคัดกรองเตือนภัยล่วงหน้าจากดาวเทียมเพื่อช่วยเจ้าหน้าที่จัดลำดับการลงตรวจพื้นที่
-        (ในแอป Python ยังมีปุ่มซูมตรวจ Sentinel-2 ก่อน–หลัง 20 ม. แบบล็อกฤดูกาลเดียวกัน Same-Season Match) ต้องซ้อนทับแนวเขตป่าตามกฎหมายและตรวจสอบภาคสนามก่อนดำเนินการทางกฎหมายเสมอ
+        <strong>หมายเหตุด้านกฎหมายและวิชาการ:</strong> ผลลัพธ์เป็นระบบคัดกรองเตือนภัยล่วงหน้าจากดาวเทียม (MODIS 500 ม.–1 กม. + Sentinel-2 L2A 20 ม. แบบล็อกฤดูกาลเดียวกัน Same-Season Match) เพื่อช่วยเจ้าหน้าที่จัดลำดับการลงตรวจพื้นที่
+        การเปลี่ยนแปลงของเรือนยอดอาจเกิดได้จากไฟป่าธรรมชาติ การแผ้วถาง ดินถล่ม หรือการตัดรอบสวนไม้เศรษฐกิจที่ได้รับอนุญาต ต้องซ้อนทับแนวเขตป่าตามกฎหมายและตรวจสอบภาคสนามก่อนดำเนินการทางกฎหมายเสมอ
       </div>
     </section>
 
@@ -644,8 +657,8 @@ function renderV3Payload(payload) {
     textposition: 'outside',
     marker: { color: bench.map(r => r.Strategy.includes('Module E') ? PINE : '#9CA3AF') },
   }], {
-    margin: { l: 130, r: 105, t: 10, b: 34 }, height: 230,
-    xaxis: { title: `Wide-Area Cooling Impact (${unitLbl})`, range: [0, (maxVal / scaleDiv) * 1.38], gridcolor: '#ECEAE3' },
+    margin: { l: 130, r: 135, t: 10, b: 34 }, height: 230,
+    xaxis: { title: `Wide-Area Cooling Impact (${unitLbl})`, range: [0, (maxVal / scaleDiv) * 1.48], gridcolor: '#ECEAE3' },
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: FONT, size: 11 }
   }, { responsive: true, displayModeBar: false });
 
@@ -766,6 +779,18 @@ function drawV4() {
       hotSel.appendChild(o);
     });
   }
+  // Auto-load hotspot #1 pixel comparison on first visit so advisor/user immediately sees Before vs After change maps
+  if (!STATE.v4AutoLoaded) {
+    STATE.v4AutoLoaded = true;
+    runLiveForestVerify();
+  }
+}
+
+function severityBadge(sev, label) {
+  if (sev === 'critical_burn' || sev === 'burn') return `<span class="badge-burn">${label}</span>`;
+  if (sev === 'clearing') return `<span class="badge-clear">${label}</span>`;
+  if (sev === 'regrowth') return `<span class="badge-regrow">${label}</span>`;
+  return `<span class="badge-mod">${label}</span>`;
 }
 
 async function runLiveForestVerify() {
@@ -775,37 +800,180 @@ async function runLiveForestVerify() {
   const season = document.getElementById('v4Season').value;
   const a = STATE.modF.top_40_alerts[idx];
   if (!a) return;
-  btn.disabled = true; btn.textContent = 'กำลังค้นหา Sentinel-2 STAC สด...';
-  out.innerHTML = `กำลังเชื่อม Cloudflare Edge → Element84 STAC จับคู่ภาพฤดูกาลเดียวกัน ณ จ.${a.province_th} (${a.lat}, ${a.lon})...`;
+  btn.disabled = true; btn.textContent = 'กำลังวิเคราะห์พิกเซลก่อน–หลัง & รอยไฟป่า...';
+  out.innerHTML = `กำลังโหลดแผนที่เปรียบเทียบรายพิกเซล Sentinel-2 L2A (ΔNDVI + USGS dNBR) และจับคู่ภาพสด ณ จ.${a.province_th} (${a.lat}, ${a.lon})...`;
   try {
-    const r = await fetch(`/api/verify-forest-live?lat=${a.lat}&lon=${a.lon}&season=${encodeURIComponent(season)}`);
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'ไม่พบภาพ');
-    const p0 = d.pairs[0];
-    const extraPairs = d.pairs.map((pr, k) => `คู่ #${k+1}: <b>${pr.baseline.date}</b> ↔ <b>${pr.recent.date}</b> (ต่างกัน ${pr.doy_gap_days} วัน, เมฆ ${pr.baseline.cloud_pct}%/${pr.recent.cloud_pct}%)`).join(' &nbsp;•&nbsp; ');
-    out.innerHTML = `
-      <div class="card-muted" style="margin:8px 0;">
-        <span class="badge-ok">Same-Season Match</span> <strong>${d.matched_season_label}</strong> &nbsp;•&nbsp;
-        ความต่างวันในรอบปีเฉลี่ย (|ΔDOY|): <strong>${d.mean_doy_gap_days} วัน</strong> &nbsp;•&nbsp;
-        Edge API: <code>${d.elapsed_ms} ms</code><br />
-        <span style="font-size:0.78rem;color:var(--muted);">${extraPairs}</span>
-      </div>
-      <div class="sat-pair-grid">
-        <div class="sat-card">
-          <div class="eyebrow">BEFORE • BASELINE (${p0.baseline.date})</div>
-          ${p0.baseline.thumbnail ? `<a href="${p0.baseline.thumbnail}" target="_blank" rel="noopener"><img src="${p0.baseline.thumbnail}" alt="Baseline Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
-          <div class="sat-meta">Scene: ${p0.baseline.id}<br/>Cloud: ${p0.baseline.cloud_pct}% | ${p0.baseline.platform} | ${p0.baseline.mgrs}</div>
+    const [packRes, liveRes] = await Promise.allSettled([
+      fetch(`data/forest_hotspots/${encodeURIComponent(a.cell_id)}.json`).then(r => (r.ok ? r.json() : null)),
+      fetch(`/api/verify-forest-live?lat=${a.lat}&lon=${a.lon}&season=${encodeURIComponent(season)}`).then(r => r.json()),
+    ]);
+    const pack = packRes.status === 'fulfilled' ? packRes.value : null;
+    const live = liveRes.status === 'fulfilled' && liveRes.value && liveRes.value.ok ? liveRes.value : null;
+    if (!pack && !live) {
+      throw new Error('ไม่สามารถดึงข้อมูล Sentinel-2 ณ พิกัดนี้ได้');
+    }
+
+    let html = '';
+    if (pack && pack.ok) {
+      const cb = pack.class_breakdown_pct || {};
+      const patches = pack.changed_patches || [];
+      html += `
+        <div class="card-muted" style="margin:8px 0 12px 0;">
+          <span class="badge-ok">Same-Season Match (20m Pixel Verified)</span>
+          <strong>${pack.matched_season_label}</strong> &nbsp;•&nbsp;
+          ความต่างวันในรอบปีเฉลี่ย (|ΔDOY|): <strong>${pack.mean_doy_gap_days} วัน</strong> &nbsp;•&nbsp;
+          ค่ากลาง ΔNDVI ทั้งผืนป่า: <code>${pack.median_delta_ndvi >= 0 ? '+' : ''}${fmt(pack.median_delta_ndvi, 3)}</code>
+          (ขาว/ครีม = ป่าคงที่, แดงเข้ม = ถูกเผา/แผ้วถางจริง, เขียว = ป่าฟื้นตัว)
+          <div class="breakdown-bar" title="สัดส่วนการเปลี่ยนแปลงในกรอบ 2×2 กม.">
+            <div style="width:${cb.severe_burn_pct || 0}%;background:#9B1C1C;"></div>
+            <div style="width:${cb.canopy_clearing_pct || 0}%;background:#D95F02;"></div>
+            <div style="width:${cb.moderate_loss_pct || 0}%;background:#F59E0B;"></div>
+            <div style="width:${cb.stable_forest_pct || 0}%;background:#E5E4DC;"></div>
+            <div style="width:${cb.regrowth_pct || 0}%;background:#2D6A4F;"></div>
+          </div>
+          <div class="breakdown-leg">
+            <span><span class="b-dot" style="background:#9B1C1C;"></span>ไฟป่า/เผารุนแรง ${fmt(cb.severe_burn_pct, 1)}%</span>
+            <span><span class="b-dot" style="background:#D95F02;"></span>แผ้วถางเรือนยอด ${fmt(cb.canopy_clearing_pct, 1)}%</span>
+            <span><span class="b-dot" style="background:#F59E0B;"></span>เสื่อมโทรมปานกลาง ${fmt(cb.moderate_loss_pct, 1)}%</span>
+            <span><span class="b-dot" style="background:#D4D2C7;"></span>ป่าคงที่ ${fmt(cb.stable_forest_pct, 1)}%</span>
+            <span><span class="b-dot" style="background:#2D6A4F;"></span>ป่าฟื้นตัว ${fmt(cb.regrowth_pct, 1)}%</span>
+          </div>
         </div>
-        <div class="sat-card">
-          <div class="eyebrow" style="color:var(--heat);">AFTER • RECENT (${p0.recent.date})</div>
-          ${p0.recent.thumbnail ? `<a href="${p0.recent.thumbnail}" target="_blank" rel="noopener"><img src="${p0.recent.thumbnail}" alt="Recent Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
-          <div class="sat-meta">Scene: ${p0.recent.id}<br/>Cloud: ${p0.recent.cloud_pct}% | ${p0.recent.platform} | ${p0.recent.mgrs}</div>
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card">
+            <div class="kpi-label">NDVI เฉลี่ยฐาน (2020–2021)</div>
+            <div class="kpi-val">${fmt(pack.mean_ndvi_base, 3)}</div>
+            <div class="kpi-sub">${(pack.baseline_scenes || []).length} ภาพฐาน Same-Season</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">NDVI เฉลี่ยล่าสุด (2025–2026)</div>
+            <div class="kpi-val">${fmt(pack.mean_ndvi_recent, 3)}</div>
+            <div class="kpi-sub">ΔNDVI ${pack.mean_delta_ndvi >= 0 ? '+' : ''}${fmt(pack.mean_delta_ndvi, 3)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">dNBR ตัวบ่งชี้ไฟป่า/เผาไหม้</div>
+            <div class="kpi-val">${pack.mean_dnbr >= 0 ? '+' : ''}${fmt(pack.mean_dnbr, 3)}</div>
+            <div class="kpi-sub">P95 = ${pack.p95_dnbr >= 0 ? '+' : ''}${fmt(pack.p95_dnbr, 3)} • เผารุนแรง ${fmt(pack.burn_rai, 1)} ไร่</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">พื้นที่ถูกถาง/เผารุนแรง (ใน 4 ตร.กม.)</div>
+            <div class="kpi-val">${fmt(pack.cleared_rai, 1)} ไร่</div>
+            <div class="kpi-sub">${fmt(pack.cleared_ha, 2)} ha (${fmt(pack.cleared_pct_of_window, 1)}%) • ฟื้นตัว ${fmt(pack.regrowth_rai, 1)} ไร่</div>
+          </div>
         </div>
-      </div>`;
+        <div class="cmp-grid-4">
+          <div class="cmp-card"><h4>1. Baseline NDVI (2020–2021 ก่อนเปลี่ยนแปลง)</h4><div id="v4CmpBase" class="cmp-plot"></div></div>
+          <div class="cmp-card"><h4>2. Recent NDVI (2025–2026 ล่าสุด)</h4><div id="v4CmpRec" class="cmp-plot"></div></div>
+          <div class="cmp-card"><h4>3. Same-Season ΔNDVI (ครีม=คงที่, แดง=ถูกถาง/เผา, เขียว=ฟื้นตัว)</h4><div id="v4CmpDndvi" class="cmp-plot"></div></div>
+          <div class="cmp-card"><h4>4. USGS dNBR ตัวบ่งชี้ไฟป่า/รอยเผาไหม้ (แดงเข้ม=เผาไหม้รุนแรง)</h4><div id="v4CmpDnbr" class="cmp-plot"></div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <h4 style="font-size:0.94rem;margin:0 0 8px 0;">สรุปจุดย่อยที่เปลี่ยนแปลงชัดเจนภายในกรอบ 2×2 กม. (จุดไหนเปลี่ยนแปลงไปยังไง) — พบ ${patches.length} จุด</h4>
+          ${patches.length ? `<div class="tbl-wrap"><table id="v4PatchTable"></table></div>` : `<div class="card-muted">ไม่พบหย่อมเปลี่ยนแปลงรุนแรงขนาดใหญ่ในกรอบ 2×2 กม. (พื้นที่ส่วนใหญ่ยังคงที่)</div>`}
+        </div>
+        <div class="sat-meta" style="margin-top:8px;">
+          ภาพฐาน Sentinel-2: ${(pack.baseline_scenes || []).join(', ')}<br/>
+          ภาพล่าสุด Sentinel-2: ${(pack.recent_scenes || []).join(', ')} (${pack.utm_crs})
+        </div>`;
+    }
+
+    if (live && live.pairs && live.pairs.length) {
+      const p0 = live.pairs[0];
+      const extraPairs = live.pairs.map((pr, k) => `คู่ #${k+1}: <b>${pr.baseline.date}</b> ↔ <b>${pr.recent.date}</b> (ต่างกัน ${pr.doy_gap_days} วัน, เมฆ ${pr.baseline.cloud_pct}%/${pr.recent.cloud_pct}%)`).join(' &nbsp;•&nbsp; ');
+      html += `
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">
+            <strong>ภาพถ่ายดาวเทียม Sentinel-2 STAC สด (Cloudflare Edge API: <code>${live.elapsed_ms} ms</code>)</strong> — ${extraPairs}
+          </div>
+          <div class="sat-pair-grid">
+            <div class="sat-card">
+              <div class="eyebrow">BEFORE • BASELINE (${p0.baseline.date})</div>
+              ${p0.baseline.thumbnail ? `<a href="${p0.baseline.thumbnail}" target="_blank" rel="noopener"><img src="${p0.baseline.thumbnail}" alt="Baseline Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
+              <div class="sat-meta">Scene: ${p0.baseline.id}<br/>Cloud: ${p0.baseline.cloud_pct}% | ${p0.baseline.platform} | ${p0.baseline.mgrs}</div>
+            </div>
+            <div class="sat-card">
+              <div class="eyebrow" style="color:var(--heat);">AFTER • RECENT (${p0.recent.date})</div>
+              ${p0.recent.thumbnail ? `<a href="${p0.recent.thumbnail}" target="_blank" rel="noopener"><img src="${p0.recent.thumbnail}" alt="Recent Sentinel-2" /></a>` : '<div class="sat-meta">No preview thumbnail</div>'}
+              <div class="sat-meta">Scene: ${p0.recent.id}<br/>Cloud: ${p0.recent.cloud_pct}% | ${p0.recent.platform} | ${p0.recent.mgrs}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    out.innerHTML = html;
+
+    if (pack && pack.ok) {
+      const toFloat = (qMat) => qMat.map(row => row.map(v => (v == null ? null : v / 100.0)));
+      const zBase = toFloat(pack.ndvi_base_q);
+      const zRec = toFloat(pack.ndvi_recent_q);
+      const zDnbr = toFloat(pack.dnbr_q);
+      const zDndvi = zBase.map((row, r) => row.map((vb, c) => (vb == null || zRec[r][c] == null) ? null : Number((zRec[r][c] - vb).toFixed(3))));
+      const xLons = pack.lons;
+      const yLats = pack.lats;
+      const patches = pack.changed_patches || [];
+
+      const patchTrace = patches.length ? [{
+        type: 'scatter', mode: 'markers+text',
+        x: patches.map(p => p.lon), y: patches.map(p => p.lat),
+        text: patches.map(p => `#${p.patch_id}`), textposition: 'top center',
+        textfont: { size: 10, color: '#18181B', family: FONT },
+        marker: { size: 9, color: '#18181B', line: { color: '#FFFFFF', width: 1.6 } },
+        hovertext: patches.map(p => `<b>จุด #${p.patch_id} — ${p.change_type_th}</b><br>ขนาด: ${p.area_rai} ไร่ (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)})<br>${p.summary_th}`),
+        hoverinfo: 'text', showlegend: false,
+      }] : [];
+
+      const baseLayout = {
+        margin: { l: 48, r: 10, t: 6, b: 32 }, height: 295,
+        xaxis: { title: 'Lon', tickformat: '.3f', nticks: 4 },
+        yaxis: { title: 'Lat', tickformat: '.3f', nticks: 4, scaleanchor: 'x', scaleratio: 1 },
+        paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: '#F0EFE9', font: { family: FONT, size: 10, color: INK },
+      };
+
+      Plotly.newPlot('v4CmpBase', [{
+        type: 'heatmap', x: xLons, y: yLats, z: zBase, colorscale: 'YlGn', zmin: 0.0, zmax: 0.9,
+        colorbar: { thickness: 10, len: 0.85 },
+        hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>Baseline NDVI: <b>%{z:.2f}</b><extra></extra>',
+      }], baseLayout, { responsive: true, displayModeBar: false });
+
+      Plotly.newPlot('v4CmpRec', [{
+        type: 'heatmap', x: xLons, y: yLats, z: zRec, colorscale: 'YlGn', zmin: 0.0, zmax: 0.9,
+        colorbar: { thickness: 10, len: 0.85 },
+        hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>Recent NDVI: <b>%{z:.2f}</b><extra></extra>',
+      }], baseLayout, { responsive: true, displayModeBar: false });
+
+      Plotly.newPlot('v4CmpDndvi', [{
+        type: 'heatmap', x: xLons, y: yLats, z: zDndvi, colorscale: 'RdYlGn', zmid: 0.0, zmin: -0.45, zmax: 0.45,
+        colorbar: { thickness: 10, len: 0.85, title: 'ΔNDVI' },
+        hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>ΔNDVI: <b>%{z:+.2f}</b><extra></extra>',
+      }, ...patchTrace], baseLayout, { responsive: true, displayModeBar: false });
+
+      Plotly.newPlot('v4CmpDnbr', [{
+        type: 'heatmap', x: xLons, y: yLats, z: zDnbr, colorscale: 'RdYlBu', reversescale: true, zmid: 0.0, zmin: -0.30, zmax: 0.55,
+        colorbar: { thickness: 10, len: 0.85, title: 'dNBR' },
+        hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>dNBR (ไฟป่า): <b>%{z:+.2f}</b><extra></extra>',
+      }, ...patchTrace], baseLayout, { responsive: true, displayModeBar: false });
+
+      if (patches.length && document.getElementById('v4PatchTable')) {
+        renderTable('v4PatchTable', [
+          { label: 'จุดที่', num: true }, { label: 'ประเภทการเปลี่ยนแปลง' }, { label: 'พิกัด (Google Maps)' },
+          { label: 'ขนาด (ไร่)', num: true }, { label: 'NDVI ก่อน→หลัง', num: true },
+          { label: 'ΔNDVI', num: true }, { label: 'dNBR ไฟป่า', num: true }, { label: 'เปลี่ยนแปลงไปยังไง' }
+        ], patches.map(p => [
+          `<b>#${p.patch_id}</b>`,
+          severityBadge(p.severity, p.change_type_th),
+          `<a class="map-link" href="https://www.google.com/maps?q=${p.lat},${p.lon}&t=k" target="_blank" rel="noopener">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} ↗</a>`,
+          `<b>${fmt(p.area_rai, 1)}</b>`,
+          `${fmt(p.ndvi_base, 2)} → ${fmt(p.ndvi_recent, 2)}`,
+          `${p.delta_ndvi >= 0 ? '+' : ''}${fmt(p.delta_ndvi, 3)}`,
+          `<b>${p.dnbr >= 0 ? '+' : ''}${fmt(p.dnbr, 3)}</b>`,
+          p.summary_th,
+        ]));
+      }
+    }
   } catch (err) {
     out.innerHTML = `<span style="color:var(--heat);">เกิดข้อผิดพลาด: ${err.message}</span>`;
   } finally {
-    btn.disabled = false; btn.textContent = 'ดึงภาพ Sentinel-2 สด (Same-Season Match)';
+    btn.disabled = false; btn.textContent = 'เปรียบเทียบจุดเปลี่ยนแปลง & รอยไฟป่า (Sentinel-2)';
   }
 }
 
@@ -925,6 +1093,7 @@ async function init() {
     document.getElementById('v3CsvBtn').addEventListener('click', downloadV3Csv);
     document.getElementById('v4Region').addEventListener('change', updateV4Map);
     document.getElementById('v4Tier').addEventListener('change', updateV4Map);
+    document.getElementById('v4HotPick').addEventListener('change', runLiveForestVerify);
     document.getElementById('v4VerifyBtn').addEventListener('click', runLiveForestVerify);
 
     showView('v1');
