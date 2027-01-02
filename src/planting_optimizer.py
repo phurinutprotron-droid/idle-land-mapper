@@ -54,6 +54,20 @@ def _get_col(df: pd.DataFrame, candidates: List[str], default: float = 0.0) -> n
     return np.full(len(df), default, dtype=np.float64)
 
 
+def get_non_overlapping_cell_pop(df: pd.DataFrame, scale: str = "500m") -> np.ndarray:
+    """Return non-overlapping population per grid cell.
+
+    - At 500m x 500m (cell area = 0.25 km²): `pop_within_500m` measures population inside a
+      500m-radius circle (area = pi * 0.5^2 = 0.7854 km²). Dividing by pi converts circular
+      buffer counts into non-overlapping cell estimates (density * 0.25 km²), eliminating
+      the pi ≈ 3.1416x spatial overlap double-counting when summing across adjacent cells.
+    - At 5km x 5km (cell area = 25 km²): uses `pop_density_est_km2 * 25.0`.
+    """
+    if scale == "500m":
+        return _get_col(df, ["pop_within_500m"], 250.0) / np.pi
+    return _get_col(df, ["pop_density_est_km2"], 120.0) * 25.0
+
+
 def compute_plantability_and_carbon(
     df: pd.DataFrame, scale: str = "500m"
 ) -> pd.DataFrame:
@@ -211,15 +225,14 @@ def build_cooling_spillover_kernel(
         eta = np.clip(np.sqrt(plant_ha / 6.0), 0.20, 1.0)
         decay_L = np.clip(350.0 + 180.0 * np.sqrt(plant_ha), 350.0, 900.0)
         max_radius = 2200.0
-        pop = _get_col(df, ["pop_within_500m"], 250.0)
     else:
         # 5km national scale: reference green corridor = 120 ha -> eta in [0.20, 1.0]
         # Regional cooling spillover L_i in [3,500 m, 8,500 m]
         eta = np.clip(np.sqrt(plant_ha / 120.0), 0.20, 1.0)
         decay_L = np.clip(3500.0 + 300.0 * np.sqrt(plant_ha), 3500.0, 8500.0)
         max_radius = 18_000.0
-        # 5x5 km cell = 25 km² -> estimated cell population = pop_density_est_km2 * 25
-        pop = _get_col(df, ["pop_density_est_km2"], 120.0) * 25.0
+    pop = get_non_overlapping_cell_pop(df, scale=scale)
+    df["cell_pop_non_overlapping_est"] = np.round(pop, 1)
 
     # Local cooling realization (at least 0.35°C for genuinely hot plantable cells if tree model under-extrapolated)
     eff_dt0 = np.where(plantable, np.maximum(dt0, np.clip(0.25 * np.maximum(uhi, 0.0), 0.0, 1.2)) * eta, 0.0)
@@ -339,11 +352,7 @@ def optimize_planting_network(
     n = len(enriched)
     plantable = enriched["is_physically_plantable"].to_numpy(dtype=bool)
     carbon = enriched["carbon_seq_tco2_yr"].to_numpy(dtype=np.float64)
-    pop_arr = (
-        _get_col(enriched, ["pop_within_500m"], 250.0)
-        if scale == "500m"
-        else _get_col(enriched, ["pop_density_est_km2"], 120.0) * 25.0
-    )
+    pop_arr = get_non_overlapping_cell_pop(enriched, scale=scale)
     max_cool_cap = 4.0
 
     cand_indices = np.where(plantable)[0]

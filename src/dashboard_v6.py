@@ -540,10 +540,11 @@ def _run_cached_optimizer(area_key: str, k_sites: int, carbon_weight: float):
 def render_view_planting_optimizer() -> None:
     render_page_header(
         eyebrow="03 / MODULE E • PRESCRIPTIVE SPATIAL PLANTING OPTIMIZER (SUBMODULAR AI)",
-        title="แนะนำพิกัดที่ปลูกได้จริงเพื่อลดร้อนวงกว้างและกักเก็บคาร์บอนสูงสุด",
+        title="แนะนำพิกัดเหมาะสมทางกายภาพเพื่อลดร้อนวงกว้างและกักเก็บคาร์บอนสูงสุด",
         lead=(
-            "คัดกรองพื้นที่ปลูกได้จริงจาก ESA WorldCover 10 ม. + ความชื้น NDMI + ความลาดชัน DEM "
-            "แล้วจัดเครือข่ายจุดปลูกด้วย Submodular Lazy-Greedy Optimizer เพื่อลดการซ้อนทับของรัศมีความเย็นและเพิ่มคาร์บอน (IPCC / อบก. T-VER)"
+            "คัดกรองความเหมาะสมทางกายภาพจาก ESA WorldCover 10 ม. + ความชื้น NDMI + ความลาดชัน DEM "
+            "แล้วจัดเครือข่ายจุดปลูกด้วย Submodular Lazy-Greedy Optimizer เพื่อลดการซ้อนทับของรัศมีความเย็นและเพิ่มคาร์บอน (IPCC / อบก. T-VER) "
+            "— ทั้งนี้ยังไม่รวมการตรวจกรรมสิทธิ์ที่ดินและสภาพดินภาคสนาม"
         ),
         show_epistemic_pills=True,
     )
@@ -575,14 +576,14 @@ def render_view_planting_optimizer() -> None:
 
     k1, k2, k3, k4 = st.columns(4)
     k1.metric(
-        "จุดที่ปลูกได้จริง 100%",
+        "ผ่านเกณฑ์กายภาพดาวเทียม 100%",
         f"{op['n_actually_plantable']} จุด ({opt_sum['total_plantable_area_ha'] * 6.25:,.0f} ไร่)",
-        f"~{opt_sum['total_est_trees']:,} ต้น • {opt_sum['total_plantable_area_ha']:,.1f} เฮกตาร์",
+        f"~{opt_sum['total_est_trees']:,} ต้น • รอตรวจสิทธิ์/หน้างาน",
     )
     k2.metric(
         "รัศมีลดร้อนแผ่วงกว้าง (≥0.1°C)",
         f"{area_unit_km2:,.1f} ตร.กม.",
-        f"ประชากรรับอานิสงส์ ~{op['total_cooled_residents']:,} คน",
+        f"ประชากรโดยประมาณ ~{op['total_cooled_residents']:,} คน (ไม่นับซ้ำกริด)",
     )
     k3.metric(
         "กักเก็บคาร์บอน (IPCC/อบก.)",
@@ -696,11 +697,11 @@ def render_view_planting_optimizer() -> None:
             st.plotly_chart(fig_b, width="stretch")
 
             comp_tbl = bdf[["วิธี", "plantable_compliance_pct", "total_cooled_cells", "total_carbon_tco2_yr"]].copy()
-            comp_tbl.columns = ["กลยุทธ์", "ปลูกได้จริง (%)", "ช่องที่เย็นลง", "คาร์บอน (tCO₂e/ปี)"]
+            comp_tbl.columns = ["กลยุทธ์", "ผ่านเกณฑ์กายภาพ (%)", "ช่องที่เย็นลง", "คาร์บอน (tCO₂e/ปี)"]
             st.dataframe(comp_tbl, width="stretch", hide_index=True)
 
     st.markdown('<hr class="section-rule">', unsafe_allow_html=True)
-    st.subheader(f"รายการพิกัดแนะนำให้ปลูกจริง อันดับ #1 – #{len(sites_df)} (เรียงตาม Marginal Gain)")
+    st.subheader(f"รายการพิกัดแนะนำ อันดับ #1 – #{len(sites_df)} (ผ่านเกณฑ์กายภาพจากดาวเทียม 100% • รอตรวจสิทธิ์/หน้างาน)")
     disp_cols = [
         "optimal_plant_rank", "cell_id", "lat", "lon", "planting_typology_th",
         "plantable_area_rai", "est_trees_capacity", "effective_local_cooling_c",
@@ -720,13 +721,13 @@ def render_view_planting_optimizer() -> None:
         "lat": "Lat",
         "lon": "Lon",
         "planting_typology_th": "รูปแบบการปลูกที่เหมาะสม",
-        "plantable_area_rai": "ปลูกได้จริง (ไร่)",
+        "plantable_area_rai": "พื้นที่เหมาะสม (ไร่)",
         "est_trees_capacity": "ต้นไม้ (~ต้น)",
         "effective_local_cooling_c": "ลดร้อนจุดปลูก (°C)",
         "cooling_decay_length_m": "รัศมีเย็น L (ม.)",
-        "spillover_beneficiary_pop": "ประชากรในรัศมี",
+        "spillover_beneficiary_pop": "ประชากรในรัศมี (ไม่ซ้ำกริด)",
         "carbon_seq_tco2_yr": "คาร์บอน (tCO₂e/ปี)",
-        "plantability_score": "คะแนนปลูกได้",
+        "plantability_score": "คะแนนความเหมาะสม",
     }
     show_s = show_s.rename(columns=rename_map)
     st.dataframe(show_s, width="stretch", hide_index=True, height=340)

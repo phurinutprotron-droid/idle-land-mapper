@@ -117,32 +117,55 @@ def main() -> None:
 
     def _pack_500m(df: pd.DataFrame) -> list:
         geei_col = "geei_score" if "geei_score" in df.columns else "veg_geei_score"
-        def _val(r, col, default=0.0):
-            v = getattr(r, col, default)
-            return default if pd.isna(v) else float(v)
-        # [0:id, 1:lat, 2:lon, 3:lst, 4:geei, 5:sim_cool, 6:prio, 7:pop, 8:cand,
-        #  9:tree, 10:built, 11:crop, 12:grass, 13:water, 14:ndmi, 15:uhi]
-        return [
-            [
+        def _col_arr(cands, default=0.0):
+            for c in cands:
+                if c in df.columns:
+                    s = pd.to_numeric(df[c], errors="coerce")
+                    med = float(s.median()) if s.notna().any() else default
+                    return s.fillna(med).to_numpy(dtype=float)
+            return np.full(len(df), default, dtype=float)
+
+        tree_a = _col_arr(["core_tree_canopy_pct", "tree_pct"], 0.0)
+        built_a = _col_arr(["core_built_pct", "built_pct"], 0.0)
+        crop_a = _col_arr(["core_crop_pct", "crop_pct"], 0.0)
+        grass_a = _col_arr(["core_grass_bare_pct", "grass_idle_pct"], 0.0)
+        water_a = _col_arr(["core_water_pct", "water_pct"], 0.0)
+        ndmi_a = _col_arr(["ndmi_mean", "ndmi_proxy"], 0.05)
+        uhi_a = _col_arr(["uhi_intensity_c"], 1.0)
+        surr_a = _col_arr(["surrounding_built_500m_pct", "surrounding_built_pct"], 10.0)
+        slope_a = _col_arr(["slope_deg"], 1.0)
+        ndvi_a = _col_arr(["ndvi_mean"], 0.35)
+        sim_a = _col_arr(["sim_delta_lst_urban_park_c", "sim_delta_lst_park_c"], 0.5)
+        lst_a = _col_arr(["lst_mean_c"], 35.0)
+        pop_a = _col_arr(["pop_within_500m"], 250.0)
+
+        # [0:id, 1:lat, 2:lon, 3:lst, 4:geei, 5:sim_cool, 6:prio, 7:pop_within_500m, 8:cand,
+        #  9:tree, 10:built, 11:crop, 12:grass, 13:water, 14:ndmi, 15:uhi,
+        #  16:surr_built, 17:slope, 18:ndvi]
+        rows = []
+        for idx, r in enumerate(df.itertuples(index=False)):
+            rows.append([
                 str(r.cell_id),
-                round(float(r.lat), 4),
-                round(float(r.lon), 4),
-                round(float(r.lst_mean_c), 1),
-                round(float(getattr(r, geei_col)), 1),
-                round(float(r.sim_delta_lst_urban_park_c), 2),
+                round(float(r.lat), 6),
+                round(float(r.lon), 6),
+                round(float(lst_a[idx]), 4),
+                round(float(getattr(r, geei_col)), 2),
+                round(float(sim_a[idx]), 4),
                 round(float(r.investment_priority_score), 1),
-                int(r.pop_within_500m),
+                round(float(pop_a[idx]), 2),
                 1 if bool(r.is_candidate_underutilized) else 0,
-                round(_val(r, "core_tree_canopy_pct"), 1),
-                round(_val(r, "core_built_pct"), 1),
-                round(_val(r, "core_crop_pct"), 1),
-                round(_val(r, "core_grass_bare_pct"), 1),
-                round(_val(r, "core_water_pct"), 1),
-                round(_val(r, "ndmi_mean", 0.05), 3),
-                round(_val(r, "uhi_intensity_c", 1.0), 2),
-            ]
-            for r in df.itertuples(index=False)
-        ]
+                round(float(tree_a[idx]), 4),
+                round(float(built_a[idx]), 4),
+                round(float(crop_a[idx]), 4),
+                round(float(grass_a[idx]), 4),
+                round(float(water_a[idx]), 4),
+                round(float(ndmi_a[idx]), 5),
+                round(float(uhi_a[idx]), 4),
+                round(float(surr_a[idx]), 4),
+                round(float(slope_a[idx]), 4),
+                round(float(ndvi_a[idx]), 5),
+            ])
+        return rows
 
     kb_500 = _dump(
         DATA_OUT / "cities_500m.json",
