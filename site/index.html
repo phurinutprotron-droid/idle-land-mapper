@@ -169,6 +169,7 @@
       white-space: nowrap;
     }
     td { padding: 7px 10px; border-bottom: 1px solid #ECEAE3; white-space: nowrap; }
+    #v4PatchTable td:last-child { white-space: normal; min-width: 210px; line-height: 1.45; }
     tr:hover td { background: #FAF9F6; }
     .num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
     .badge-crit { background: var(--heat-soft); color: var(--heat); padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.74rem; }
@@ -459,6 +460,9 @@
 const STATE = { nat: null, c500: null, modE: null, modF: null, exp: null, rendered: {} };
 const FONT = 'IBM Plex Sans Thai, sans-serif';
 const PINE = '#1B4332', HEAT = '#B84A27', SLATE = '#2E5266', INK = '#18181B';
+const CS_YLGN = [[0,'#F7FCF5'],[0.25,'#C7E9C0'],[0.5,'#74C476'],[0.75,'#238B45'],[1,'#00441B']];
+const CS_RDYLGN = [[0,'#A50026'],[0.22,'#E34A33'],[0.42,'#FDBB84'],[0.5,'#FFFFE5'],[0.58,'#C7E9B4'],[0.78,'#41AB5D'],[1,'#005A32']];
+const CS_DNBR_FIRE = [[0,'#1B7837'],[0.20,'#A6DBA0'],[0.35,'#F7F7F0'],[0.52,'#FDCC8A'],[0.70,'#FC8D59'],[0.85,'#D7301F'],[1,'#7F0000']];
 
 function fmt(n, d = 1) { return (n == null || !Number.isFinite(Number(n))) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function fmtInt(n) { return (n == null || !Number.isFinite(Number(n))) ? '—' : Math.round(Number(n)).toLocaleString('en-US'); }
@@ -522,7 +526,7 @@ function updateV1MapAndTable() {
     2: { name: 'Dry LST (°C)', scale: 'YlOrRd' },
     3: { name: 'Mean LST (°C)', scale: 'YlOrRd' },
     4: { name: 'UHI (°C)', scale: 'RdYlBu', rev: true },
-    5: { name: 'Veg-GEEI', scale: 'YlGn' },
+    5: { name: 'Veg-GEEI', scale: CS_YLGN },
     6: { name: 'ΔLST (°C)', scale: 'GnBu', rev: true },
   }[colIdx];
 
@@ -576,7 +580,7 @@ function drawV2() {
   const lMeta = {
     6: { name: 'Priority', scale: 'YlOrRd' },
     3: { name: 'LST (°C)', scale: 'YlOrRd' },
-    4: { name: 'GEEI', scale: 'YlGn' },
+    4: { name: 'GEEI', scale: CS_YLGN },
     5: { name: 'ΔLST (°C)', scale: 'GnBu', rev: true },
   }[colIdx];
 
@@ -930,25 +934,25 @@ async function runLiveForestVerify() {
       };
 
       Plotly.newPlot('v4CmpBase', [{
-        type: 'heatmap', x: xLons, y: yLats, z: zBase, colorscale: 'YlGn', zmin: 0.0, zmax: 0.9,
+        type: 'heatmap', x: xLons, y: yLats, z: zBase, colorscale: CS_YLGN, zmin: 0.0, zmax: 0.9,
         colorbar: { thickness: 10, len: 0.85 },
         hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>Baseline NDVI: <b>%{z:.2f}</b><extra></extra>',
       }], baseLayout, { responsive: true, displayModeBar: false });
 
       Plotly.newPlot('v4CmpRec', [{
-        type: 'heatmap', x: xLons, y: yLats, z: zRec, colorscale: 'YlGn', zmin: 0.0, zmax: 0.9,
+        type: 'heatmap', x: xLons, y: yLats, z: zRec, colorscale: CS_YLGN, zmin: 0.0, zmax: 0.9,
         colorbar: { thickness: 10, len: 0.85 },
         hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>Recent NDVI: <b>%{z:.2f}</b><extra></extra>',
       }], baseLayout, { responsive: true, displayModeBar: false });
 
       Plotly.newPlot('v4CmpDndvi', [{
-        type: 'heatmap', x: xLons, y: yLats, z: zDndvi, colorscale: 'RdYlGn', zmid: 0.0, zmin: -0.45, zmax: 0.45,
+        type: 'heatmap', x: xLons, y: yLats, z: zDndvi, colorscale: CS_RDYLGN, zmin: -0.45, zmax: 0.45,
         colorbar: { thickness: 10, len: 0.85, title: 'ΔNDVI' },
         hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>ΔNDVI: <b>%{z:+.2f}</b><extra></extra>',
       }, ...patchTrace], baseLayout, { responsive: true, displayModeBar: false });
 
       Plotly.newPlot('v4CmpDnbr', [{
-        type: 'heatmap', x: xLons, y: yLats, z: zDnbr, colorscale: 'RdYlBu', reversescale: true, zmid: 0.0, zmin: -0.30, zmax: 0.55,
+        type: 'heatmap', x: xLons, y: yLats, z: zDnbr, colorscale: CS_DNBR_FIRE, zmin: -0.30, zmax: 0.55,
         colorbar: { thickness: 10, len: 0.85, title: 'dNBR' },
         hovertemplate: 'Lat %{y:.4f}, Lon %{x:.4f}<br>dNBR (ไฟป่า): <b>%{z:+.2f}</b><extra></extra>',
       }, ...patchTrace], baseLayout, { responsive: true, displayModeBar: false });
