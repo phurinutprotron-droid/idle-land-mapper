@@ -9,7 +9,7 @@
  *   - GET  /*                       (Edge-cached static assets with dual-upstream fallback)
  */
 
-const ASSET_REF = "39398a600c65e3d8b8631b91737b3281323dee0e";
+const ASSET_REF = "b48dccd6ff97c2c19beaa2ba4885b6fce4d09253";
 const UPSTREAM_PRIMARY = `https://raw.githubusercontent.com/phurinutprotron-droid/idle-land-mapper/${ASSET_REF}/site`;
 const UPSTREAM_FALLBACK = `https://cdn.jsdelivr.net/gh/phurinutprotron-droid/idle-land-mapper@${ASSET_REF}/site`;
 const E84_STAC_SEARCH = "https://earth-search.aws.element84.com/v1/search";
