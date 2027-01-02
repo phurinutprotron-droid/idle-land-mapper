@@ -9,7 +9,7 @@
  *   - GET  /*                       (Edge-cached static assets with dual-upstream fallback)
  */
 
-const ASSET_REF = "52d95ebed1a67c812cc2537ad9dd591324a6c20b";
+const ASSET_REF = "dfde5d4549b3340b85c7f458f8f182d5d9fc6930";
 const UPSTREAM_PRIMARY = `https://raw.githubusercontent.com/phurinutprotron-droid/idle-land-mapper/${ASSET_REF}/site`;
 const UPSTREAM_FALLBACK = `https://cdn.jsdelivr.net/gh/phurinutprotron-droid/idle-land-mapper@${ASSET_REF}/site`;
 const E84_STAC_SEARCH = "https://earth-search.aws.element84.com/v1/search";
@@ -83,7 +83,7 @@ function npRound(x, dec = 0) {
   const fl = Math.floor(v);
   const diff = v - fl;
   let r;
-  if (Math.abs(diff - 0.5) < 1e-9) r = (fl % 2 === 0) ? fl : fl + 1;
+  if (diff === 0.5) r = (fl % 2 === 0) ? fl : fl + 1;
   else r = Math.round(v);
   return r / f;
 }
@@ -127,8 +127,8 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
   for (let i = 0; i < n; i++) {
     const c = rawCells[i];
     const lat = c[1], lon = c[2], lst = c[3], simCool = Math.abs(c[5]);
-    // Non-overlapping 500x500 m cell population: circle (pi*0.5^2) -> square (0.25 km^2) = divide by pi
-    const pop = c[7] / Math.PI;
+    // c[7] is already exact non-overlapping 500x500 m cell population (0.25 km²) for every city
+    const pop = c[7];
     const tree = c[9] ?? 0, built = c[10] ?? 0, crop = c[11] ?? 0, grass = c[12] ?? 0, water = c[13] ?? 0;
     const ndmi = c[14] ?? 0.05, uhi = c[15] ?? 1.0;
     const surrBuilt = c[16] ?? 10.0, slope = c[17] ?? 1.0, ndvi = c[18] ?? 0.35;
@@ -370,10 +370,19 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
   });
 
   const naiveIdx = [...candList]
-    .sort((a, b) => (lamCool * standaloneSpill[b] / coolScale + lamC * carbonYr[b] / carbScale) - (lamCool * standaloneSpill[a] / coolScale + lamC * carbonYr[a] / carbScale))
+    .sort((a, b) => {
+      const sa = lamCool * (standaloneSpill[a] / coolScale) + lamC * (carbonYr[a] / carbScale);
+      const sb = lamCool * (standaloneSpill[b] / coolScale) + lamC * (carbonYr[b] / carbScale);
+      if (sb !== sa) return sb - sa;
+      return a - b;
+    })
     .slice(0, kEff);
-  const lstIdx = Array.from({ length: n }, (_, i) => i).sort((a, b) => lstArr[b] - lstArr[a]).slice(0, kEff);
-  const ndviIdx = Array.from({ length: n }, (_, i) => i).sort((a, b) => ndviArr[a] - ndviArr[b]).slice(0, kEff);
+  const lstIdx = Array.from({ length: n }, (_, i) => i)
+    .sort((a, b) => (lstArr[b] !== lstArr[a] ? lstArr[b] - lstArr[a] : a - b))
+    .slice(0, kEff);
+  const ndviIdx = Array.from({ length: n }, (_, i) => i)
+    .sort((a, b) => (ndviArr[a] !== ndviArr[b] ? ndviArr[a] - ndviArr[b] : a - b))
+    .slice(0, kEff);
 
   const naiveEval = evalSet(naiveIdx, false);
   const lstEval = evalSet(lstIdx, false);
@@ -388,7 +397,9 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
     total_carbon_tco2_yr: ev.total_carbon_tco2_yr,
   });
 
-  const totalHa = selected.reduce((s, i) => s + plantHa[i], 0);
+  const totalHa100 = selected.reduce((s, i) => s + Math.round(plantHa[i] * 100), 0);
+  const totalHa = totalHa100 / 100;
+  const totalHa1Dec = Math.floor((totalHa100 + 5) / 10) / 10;
   const totalTrees = selected.reduce((s, i) => s + treesCap[i], 0);
 
   return {
@@ -396,7 +407,7 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
     k_sites: kEff,
     lambda_carbon: lamC,
     elapsed_ms: Date.now() - t0,
-    total_plantable_area_ha: Math.round(totalHa * 10) / 10,
+    total_plantable_area_ha: totalHa1Dec,
     total_plantable_area_rai: Math.round(totalHa * 6.25),
     total_est_trees: totalTrees,
     optimal_portfolio: {
@@ -409,8 +420,8 @@ function runModuleEEdge(cityObj, kSites, lambdaCarbon) {
       total_carbon_20yr_tco2: optEval.total_carbon_20yr_tco2,
     },
     gains_pct: {
-      cooling_vs_highest_lst_pct: Math.round(((optEval.network_cooling_impact_uhi_weighted / Math.max(lstEval.network_cooling_impact_uhi_weighted, 1)) - 1) * 1000) / 10,
-      cooling_vs_naive_topk_pct: Math.round(((optEval.network_cooling_impact_uhi_weighted / Math.max(naiveEval.network_cooling_impact_uhi_weighted, 1)) - 1) * 1000) / 10,
+      cooling_vs_highest_lst_pct: npRound(((optEval.network_cooling_impact_uhi_weighted / Math.max(lstEval.network_cooling_impact_uhi_weighted, 1e-6)) - 1) * 100, 1),
+      cooling_vs_naive_topk_pct: npRound(((optEval.network_cooling_impact_uhi_weighted / Math.max(naiveEval.network_cooling_impact_uhi_weighted, 1e-6)) - 1) * 100, 1),
     },
     benchmark_comparison: [
       stripPlume("Module E: Submodular Spatial AI", optEval),
@@ -630,7 +641,7 @@ export default {
     const upstream = await fetchUpstreamWithFallback(assetPath);
     if (!upstream) return new Response("Not Found", { status: 404 });
 
-    const cacheHdr = ext === ".html"
+    const cacheHdr = (ext === ".html" || ext === ".json")
       ? "no-cache, must-revalidate"
       : "public, max-age=3600, s-maxage=86400";
     const headers = new Headers({
